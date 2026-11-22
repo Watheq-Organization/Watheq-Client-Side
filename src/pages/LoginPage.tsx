@@ -209,19 +209,33 @@ export const LoginPage: FC = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 w-full max-w-md">
-              <div className="bg-white dark:bg-[#111827] rounded-xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col items-center gap-2 text-center transition-all duration-200 hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700">
-                <div className="w-11 h-11 rounded-xl bg-blue-500 flex items-center justify-center text-white flex-shrink-0 shadow-xs">
-                  <Zap className="w-6 h-6" />
+            <div className="grid grid-cols-2 gap-3.5 w-full max-w-md">
+              <div className="group bg-white dark:bg-[#111827] rounded-2xl p-4 sm:p-5 border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col items-center gap-2.5 text-center transition-all duration-300 hover:border-emerald-500/40 hover:shadow-md hover:-translate-y-0.5">
+                <div className="w-11 h-11 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400 flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+                  <Zap className="w-5 h-5" strokeWidth={2} />
                 </div>
-                <h3 className="font-bold text-[#09152B] dark:text-[#F8FAFC] text-sm sm:text-base">سرعة التنفيذ</h3>
+                <div className="space-y-0.5">
+                  <h3 className="font-bold text-[#09152B] dark:text-[#F8FAFC] text-sm sm:text-base leading-snug">
+                    سرعة وتوثيق فوري
+                  </h3>
+                  <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium leading-relaxed">
+                    إشعارات وسندات في ثوانٍ
+                  </p>
+                </div>
               </div>
 
-              <div className="bg-white dark:bg-[#111827] rounded-xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col items-center gap-2 text-center transition-all duration-200 hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700">
-                <div className="w-11 h-11 rounded-xl bg-emerald-500 flex items-center justify-center text-white flex-shrink-0 shadow-xs">
-                  <ShieldCheck className="w-6 h-6" />
+              <div className="group bg-white dark:bg-[#111827] rounded-2xl p-4 sm:p-5 border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col items-center gap-2.5 text-center transition-all duration-300 hover:border-emerald-500/40 hover:shadow-md hover:-translate-y-0.5">
+                <div className="w-11 h-11 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400 flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+                  <ShieldCheck className="w-5 h-5" strokeWidth={2} />
                 </div>
-                <h3 className="font-bold text-[#09152B] dark:text-[#F8FAFC] text-sm sm:text-base">أمان عالٍ</h3>
+                <div className="space-y-0.5">
+                  <h3 className="font-bold text-[#09152B] dark:text-[#F8FAFC] text-sm sm:text-base leading-snug">
+                    أمان مالي مشفر
+                  </h3>
+                  <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium leading-relaxed">
+                    حفظ سحابي ومحلي آمن
+                  </p>
+                </div>
               </div>
             </div>
           </div>

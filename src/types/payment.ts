@@ -57,6 +57,7 @@ export interface AffectedDebtDto {
  * getCustomerProfile would show on a fresh fetch.
  */
 export interface RegisterPaymentResponseDto {
+  paymentId?: number | string;
   customerId: number;
   paymentAmount: number;
   paymentDate: string;
@@ -64,6 +65,7 @@ export interface RegisterPaymentResponseDto {
   totalPaid: number;
   totalRemaining: number;
   affectedDebts: AffectedDebtDto[];
+  isOfflinePending?: boolean;
 }
 
 /**

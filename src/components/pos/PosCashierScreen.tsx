@@ -114,6 +114,7 @@ export const PosCashierScreen: FC = () => {
   const [isRegisterPaymentModalOpen, setIsRegisterPaymentModalOpen] = useState(false);
   const [paymentModalDefaultMethod, setPaymentModalDefaultMethod] = useState<'cash' | 'wallet'>('cash');
   const [scannerStatus, setScannerStatus] = useState<CashierScannerStatus>('idle');
+  const [mobileActiveView, setMobileActiveView] = useState<'catalog' | 'cart'>('catalog');
 
   const [toast, setToast] = useState<{ message: string; type?: ToastType } | null>(null);
 
@@ -761,10 +762,47 @@ export const PosCashierScreen: FC = () => {
         </div>
       </header>
 
+      {/* Mobile Mode Tab Switcher (< md) */}
+      <div className="md:hidden flex items-center border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-1.5 shrink-0 gap-1.5">
+        <button
+          type="button"
+          onClick={() => setMobileActiveView('catalog')}
+          className={`flex-1 py-2 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer ${
+            mobileActiveView === 'catalog'
+              ? 'bg-[#09152B] dark:bg-emerald-600 text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          <Package className="w-3.5 h-3.5" />
+          <span>الأصناف ({displayedQuickItems.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileActiveView('cart')}
+          className={`flex-1 py-2 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer ${
+            mobileActiveView === 'cart'
+              ? 'bg-[#09152B] dark:bg-emerald-600 text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          <ShoppingCart className="w-3.5 h-3.5" />
+          <span>الفاتورة ({cart.length})</span>
+          {cart.length > 0 && (
+            <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-500 text-white font-jakarta tabular-nums">
+              ₪{cartTotalDue.toFixed(2)}
+            </span>
+          )}
+        </button>
+      </div>
+
       {/* Main Terminal Workspace: Screen Split */}
-      <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden relative">
         {/* Cart / Invoice Pane (Right in RTL) */}
-        <section className="w-full lg:w-[40%] flex flex-col border-b lg:border-b-0 lg:border-l border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#111827] h-[52vh] lg:h-full shrink-0">
+        <section
+          className={`w-full md:w-[350px] lg:w-[380px] xl:w-[420px] 2xl:w-[460px] h-full flex flex-col border-b md:border-b-0 md:border-l border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#111827] shrink-0 ${
+            mobileActiveView === 'cart' ? 'flex flex-1' : 'hidden md:flex'
+          }`}
+        >
           {/* Customer Context Strip */}
           <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/60 flex items-center justify-between gap-2.5 shrink-0">
             <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -836,14 +874,14 @@ export const PosCashierScreen: FC = () => {
           {/* Cart Items List */}
           <div className="flex-1 overflow-y-auto p-3 space-y-2.5 bg-slate-50/50 dark:bg-[#0B0F19]/40">
             {cart.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500 dark:text-slate-400">
-                <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 flex items-center justify-center mb-3 shadow-2xs">
-                  <ShoppingCart className="w-5 h-5 text-slate-600 dark:text-slate-300" />
+              <div className="h-full min-h-[140px] flex flex-col items-center justify-center text-center p-4 sm:p-6 text-slate-500 dark:text-slate-400">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 flex items-center justify-center mb-2 sm:mb-3 shadow-2xs">
+                  <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 text-slate-600 dark:text-slate-300" />
                 </div>
-                <p className="font-bold text-[#09152B] dark:text-slate-200 text-sm">
+                <p className="font-bold text-[#09152B] dark:text-slate-200 text-xs sm:text-sm">
                   الفاتورة الحالية فارغة
                 </p>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-xs leading-relaxed">
+                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs leading-relaxed">
                   امسح باركود الصنف أو اختر من قائمة الأصناف لإضافته مباشرة.
                 </p>
               </div>
@@ -1112,7 +1150,11 @@ export const PosCashierScreen: FC = () => {
         </section>
 
         {/* Catalog & Barcode Scanner Pane (Left in RTL) */}
-        <section className="flex-1 flex flex-col min-h-0 p-4 sm:p-5 space-y-4 overflow-hidden">
+        <section
+          className={`flex-1 flex flex-col min-h-0 p-3 sm:p-4 md:p-5 space-y-3 sm:space-y-4 overflow-hidden ${
+            mobileActiveView === 'catalog' ? 'flex' : 'hidden md:flex'
+          }`}
+        >
           {/* Barcode & Search Bar */}
           <div>
             <div className="flex items-center gap-2">
@@ -1381,6 +1423,34 @@ export const PosCashierScreen: FC = () => {
               </div>
             )}
           </div>
+
+          {/* Mobile Floating Cart Summary Button (< md) */}
+          {cart.length > 0 && mobileActiveView === 'catalog' && (
+            <div className="md:hidden shrink-0 pt-2 pb-0.5">
+              <button
+                type="button"
+                onClick={() => setMobileActiveView('cart')}
+                className="w-full py-2.5 px-3.5 rounded-xl bg-[#09152B] hover:bg-[#12264B] text-white flex items-center justify-between shadow-xl border border-emerald-500/40 transition-transform active:scale-[0.99] cursor-pointer"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-lg bg-emerald-500 text-white flex items-center justify-center text-xs font-bold">
+                    {cart.length}
+                  </span>
+                  <div className="text-right">
+                    <span className="text-[10.5px] text-slate-300 block leading-tight">إجمالي الفاتورة:</span>
+                    <span className="text-xs sm:text-sm font-bold text-emerald-400 font-jakarta tabular-nums">
+                      ₪{cartTotalDue.toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1 text-xs font-bold text-emerald-400">
+                  <span>عرض الفاتورة والدفع</span>
+                  <ChevronLeft className="w-4 h-4" />
+                </div>
+              </button>
+            </div>
+          )}
         </section>
       </div>
 

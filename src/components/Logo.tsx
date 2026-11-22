@@ -24,10 +24,10 @@ export const Logo: FC<LogoProps> = ({
   };
 
   const textSizes = {
-    sm: { en: 'text-[11px] sm:text-xs', ar: 'text-sm sm:text-base', sub: 'text-[10px]' },
-    md: { en: 'text-xs sm:text-sm', ar: 'text-base sm:text-xl', sub: 'text-[11px] sm:text-xs' },
-    lg: { en: 'text-base sm:text-lg', ar: 'text-xl sm:text-2xl', sub: 'text-xs sm:text-sm' },
-    xl: { en: 'text-xl sm:text-2xl', ar: 'text-3xl sm:text-4xl', sub: 'text-sm sm:text-base' },
+    sm: { en: 'text-lg font-black tracking-tight', sub: 'text-[10px]' },
+    md: { en: 'text-xl sm:text-2xl font-black tracking-tight', sub: 'text-[11px] sm:text-xs' },
+    lg: { en: 'text-2xl sm:text-3xl font-black tracking-tight', sub: 'text-xs sm:text-sm' },
+    xl: { en: 'text-3xl sm:text-4xl font-black tracking-tight', sub: 'text-sm sm:text-base' },
   };
 
   if (variant === 'full') {
@@ -81,24 +81,15 @@ export const Logo: FC<LogoProps> = ({
         }`}
       />
 
-      {/* Brand Typography */}
-      <div className="flex flex-col justify-center text-right leading-none">
-        <div className="flex items-baseline gap-1.5">
-          <span
-            className={`font-black font-cairo tracking-tight ${
-              textSizes[size].ar
-            } ${isLight ? 'text-white' : 'text-[#09152B] dark:text-[#F8FAFC]'}`}
-          >
-            وثَّـق
-          </span>
-          <span
-            className={`font-bold font-jakarta tracking-wide ${
-              textSizes[size].en
-            } ${isLight ? 'text-emerald-400' : 'text-emerald-600 dark:text-emerald-400'}`}
-          >
-            Watheq
-          </span>
-        </div>
+      {/* Brand Typography: English Watheq prominent & bold */}
+      <div className="flex flex-col justify-center leading-none">
+        <span
+          className={`font-black font-jakarta tracking-tight ${
+            textSizes[size].en
+          } ${isLight ? 'text-emerald-400' : 'text-[#058B42] dark:text-[#00D685]'}`}
+        >
+          Watheq
+        </span>
 
         {showSubtitle && (
           <span

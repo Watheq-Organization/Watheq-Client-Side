@@ -1,5 +1,6 @@
 import { httpClient, ApiError } from '../api/httpClient';
 import { normalizeApiDateString, parseApiDate } from '../lib/dateUtils';
+import { isOnline, enqueueOfflineItem } from './offlineSyncService';
 import type {
   AddCustomerPayload,
   Customer,
@@ -39,7 +40,7 @@ export async function getCustomers(): Promise<CustomerDto[]> {
 
       for (const item of debtsReport.details.items) {
         const remaining = Number(item.remainingAmount ?? item.amount) || 0;
-        const curCode = normalizeCurrencyCode(item.currencyCode || (item as any).currency || 'ILS');
+        const curCode = normalizeCurrencyCode(item.currencyCode || (item as unknown as Record<string, unknown>).currency as string || 'ILS');
         if (remaining > 0) {
           if (item.customerId) {
             const cid = String(item.customerId);
@@ -99,10 +100,36 @@ export async function getCustomers(): Promise<CustomerDto[]> {
       }
     }
 
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('watheq_cached_customers', JSON.stringify(dtos));
+      } catch (err) {
+        void err;
+      }
+    }
+
     return dtos;
   } catch {
-    const response = await httpClient.get<unknown>('/customer/getCustomers');
-    return extractCustomerDtoList(response).map(normalizeCustomerDto);
+    try {
+      const response = await httpClient.get<unknown>('/customer/getCustomers');
+      const list = extractCustomerDtoList(response).map(normalizeCustomerDto);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('watheq_cached_customers', JSON.stringify(list));
+      }
+      return list;
+    } catch {
+      if (typeof window !== 'undefined') {
+        const cached = localStorage.getItem('watheq_cached_customers');
+        if (cached) {
+          try {
+            return JSON.parse(cached);
+          } catch (err) {
+            void err;
+          }
+        }
+      }
+      return [];
+    }
   }
 }
 
@@ -113,8 +140,51 @@ export async function getCustomers(): Promise<CustomerDto[]> {
  */
 export async function searchCustomer(query: string): Promise<CustomerDto[]> {
   const q = encodeURIComponent(query.trim());
-  const response = await httpClient.get<unknown>(`/Customer/searchCustomer?query=${q}`);
-  return extractCustomerDtoList(response).map(normalizeCustomerDto);
+
+  if (!isOnline()) {
+    if (typeof window !== 'undefined') {
+      const cached = localStorage.getItem('watheq_cached_customers');
+      if (cached) {
+        try {
+          const list: CustomerDto[] = JSON.parse(cached);
+          const lower = query.trim().toLowerCase();
+          return list.filter(
+            (c) =>
+              c.fullName?.toLowerCase().includes(lower) ||
+              c.phoneNumber?.includes(lower) ||
+              c.nationalId?.includes(lower)
+          );
+        } catch (err) {
+          void err;
+        }
+      }
+    }
+    return [];
+  }
+
+  try {
+    const response = await httpClient.get<unknown>(`/Customer/searchCustomer?query=${q}`);
+    return extractCustomerDtoList(response).map(normalizeCustomerDto);
+  } catch {
+    if (typeof window !== 'undefined') {
+      const cached = localStorage.getItem('watheq_cached_customers');
+      if (cached) {
+        try {
+          const list: CustomerDto[] = JSON.parse(cached);
+          const lower = query.trim().toLowerCase();
+          return list.filter(
+            (c) =>
+              c.fullName?.toLowerCase().includes(lower) ||
+              c.phoneNumber?.includes(lower) ||
+              c.nationalId?.includes(lower)
+          );
+        } catch (err) {
+          void err;
+        }
+      }
+    }
+    return [];
+  }
 }
 
 function extractCustomerDtoList(response: unknown): unknown[] {
@@ -828,8 +898,66 @@ export async function addCustomer(payload: AddCustomerPayload): Promise<Customer
         : null,
     address: payload.address?.trim() || null,
   };
-  const response = await httpClient.post<unknown>('/Customer/addCustomer', body);
-  return normalizeCustomerDto(extractCustomerDtoObject(response));
+
+  const optimisticCustomer: CustomerDto = {
+    id: `offline-cust-${Date.now()}`,
+    fullName: payload.fullName.trim(),
+    phoneNumber: payload.phoneNumber?.trim() || '',
+    nationalId: payload.nationalId?.trim() || '',
+    address: payload.address?.trim() || '',
+    totalDebt: Number(payload.initialDebt) || 0,
+    totalPaid: 0,
+    currentBalance: Number(payload.initialDebt) || 0,
+    createdAt: new Date().toISOString(),
+    isOfflinePending: true,
+  };
+
+  const appendToLocalCache = (cust: CustomerDto) => {
+    if (typeof window !== 'undefined') {
+      try {
+        const raw = localStorage.getItem('watheq_cached_customers');
+        const list: CustomerDto[] = raw ? JSON.parse(raw) : [];
+        list.unshift(cust);
+        localStorage.setItem('watheq_cached_customers', JSON.stringify(list));
+      } catch (err) {
+        void err;
+      }
+    }
+  };
+
+  if (!isOnline()) {
+    enqueueOfflineItem({
+      type: 'ADD_CUSTOMER',
+      title: `إضافة عميل: ${payload.fullName.trim()}`,
+      endpoint: '/Customer/addCustomer',
+      method: 'POST',
+      payload: body,
+      localOptimisticData: optimisticCustomer as unknown as Record<string, unknown>,
+    });
+    appendToLocalCache(optimisticCustomer);
+    return optimisticCustomer;
+  }
+
+  try {
+    const response = await httpClient.post<unknown>('/Customer/addCustomer', body);
+    const normalized = normalizeCustomerDto(extractCustomerDtoObject(response));
+    appendToLocalCache(normalized);
+    return normalized;
+  } catch (err: unknown) {
+    if (err instanceof ApiError && (err.status === 0 || err.message === 'NETWORK_ERROR')) {
+      enqueueOfflineItem({
+        type: 'ADD_CUSTOMER',
+        title: `إضافة عميل: ${payload.fullName.trim()}`,
+        endpoint: '/Customer/addCustomer',
+        method: 'POST',
+        payload: body,
+        localOptimisticData: optimisticCustomer as unknown as Record<string, unknown>,
+      });
+      appendToLocalCache(optimisticCustomer);
+      return optimisticCustomer;
+    }
+    throw err;
+  }
 }
 
 /**

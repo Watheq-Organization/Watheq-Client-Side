@@ -1,6 +1,7 @@
 import { httpClient, ApiError } from '../api/httpClient';
 import { getCustomerProfile } from './customerService';
 import { getCurrencyConfig, getCurrencyId, normalizeCurrencyCode } from '../utils/currency';
+import { isOnline, enqueueOfflineItem } from './offlineSyncService';
 import type {
   DeletePaymentResponseDto,
   NewPaymentFormState,
@@ -197,7 +198,59 @@ export async function registerPayment(
     REGISTER_PAYMENT_PATH,
     Object.fromEntries(formData.entries())
   );
-  return httpClient.postForm<RegisterPaymentResponseDto>(REGISTER_PAYMENT_PATH, formData);
+
+  const numericAmount = Number(values.amount) || 0;
+  const optimisticResponse: RegisterPaymentResponseDto = {
+    paymentId: `offline-pay-${Date.now()}`,
+    customerId: Number(customerId),
+    paymentAmount: numericAmount,
+    paymentDate: values.paymentDate || new Date().toISOString(),
+    receiptImageUrl: null,
+    totalPaid: numericAmount,
+    totalRemaining: 0,
+    affectedDebts: [],
+    isOfflinePending: true,
+  };
+
+  const offlinePayload = {
+    customerId: Number(customerId),
+    amount: numericAmount,
+    paymentMethod: PAYMENT_METHOD_TO_NUMERIC[values.method] || 1,
+    currencyId: values.currencyId ?? getCurrencyId(values.currencyCode || 'ILS'),
+    currencyCode: normalizeCurrencyCode(values.currencyCode || values.currency || 'ILS'),
+    debtId: null,
+    receiptNumber: values.receiptNumber?.trim() || null,
+    notes: values.notes?.trim() || null,
+  };
+
+  if (!isOnline()) {
+    enqueueOfflineItem({
+      type: 'REGISTER_PAYMENT',
+      title: `سند قبض: ${values.amount} ${values.currencyCode || '₪'}`,
+      endpoint: REGISTER_PAYMENT_PATH,
+      method: 'POST',
+      payload: offlinePayload,
+      localOptimisticData: optimisticResponse as unknown as Record<string, unknown>,
+    });
+    return optimisticResponse;
+  }
+
+  try {
+    return await httpClient.postForm<RegisterPaymentResponseDto>(REGISTER_PAYMENT_PATH, formData);
+  } catch (err: unknown) {
+    if (err instanceof ApiError && (err.status === 0 || err.message === 'NETWORK_ERROR')) {
+      enqueueOfflineItem({
+        type: 'REGISTER_PAYMENT',
+        title: `سند قبض: ${values.amount} ${values.currencyCode || '₪'}`,
+        endpoint: REGISTER_PAYMENT_PATH,
+        method: 'POST',
+        payload: offlinePayload,
+        localOptimisticData: optimisticResponse as unknown as Record<string, unknown>,
+      });
+      return optimisticResponse;
+    }
+    throw err;
+  }
 }
 
 function detectCurrencyLabelInMessage(rawMsg: string): string | null {

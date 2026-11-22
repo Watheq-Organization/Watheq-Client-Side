@@ -1,4 +1,5 @@
 import { httpClient, ApiError } from '../api/httpClient';
+import { isOnline, enqueueOfflineItem } from './offlineSyncService';
 
 // ============================================================================
 // Types & Interfaces based on Backend POS Documentation
@@ -351,15 +352,59 @@ export async function posCheckout(payload: PosCheckoutPayload): Promise<PosCheck
     dueDate: payload.dueDate ?? null,
   };
 
-  const response = await httpClient.post<unknown>('/pos/checkout', body);
-  const parsed = response as Record<string, unknown>;
+  const optimisticPos: PosCheckoutData = {
+    transactionId: Date.now(),
+    saleType: payload.saleType,
+    paymentMethod: payload.paymentMethod,
+    customerId: payload.customerId ?? null,
+    guestCustomerName: payload.guestCustomerName ?? 'زبون محلي',
+    totalAmount: 0,
+    items: payload.items.map((i) => ({
+      productId: Number(i.productId),
+      productName: 'منتج محلي',
+      quantity: Number(i.quantity),
+      unitPrice: 0,
+      subTotal: 0,
+      remainingStock: 999,
+    })),
+  };
 
-  // Response might be wrapped in { isSuccess: true, data: { ... } } or returned directly
-  if (parsed?.data && typeof parsed.data === 'object') {
-    return parsed.data as PosCheckoutData;
+  if (!isOnline()) {
+    enqueueOfflineItem({
+      type: 'POS_CHECKOUT',
+      title: `معاملة كاشير ${payload.saleType === 'Debt' ? 'دين' : 'نقدي'} - ${payload.items.length} صنف`,
+      endpoint: '/pos/checkout',
+      method: 'POST',
+      payload: body as unknown as Record<string, unknown>,
+      localOptimisticData: optimisticPos as unknown as Record<string, unknown>,
+    });
+    return optimisticPos;
   }
 
-  return parsed as unknown as PosCheckoutData;
+  try {
+    const response = await httpClient.post<unknown>('/pos/checkout', body);
+    const parsed = response as Record<string, unknown>;
+
+    // Response might be wrapped in { isSuccess: true, data: { ... } } or returned directly
+    if (parsed?.data && typeof parsed.data === 'object') {
+      return parsed.data as PosCheckoutData;
+    }
+
+    return parsed as unknown as PosCheckoutData;
+  } catch (err: unknown) {
+    if (err instanceof ApiError && (err.status === 0 || err.message === 'NETWORK_ERROR')) {
+      enqueueOfflineItem({
+        type: 'POS_CHECKOUT',
+        title: `معاملة كاشير ${payload.saleType === 'Debt' ? 'دين' : 'نقدي'} - ${payload.items.length} صنف`,
+        endpoint: '/pos/checkout',
+        method: 'POST',
+        payload: body as unknown as Record<string, unknown>,
+        localOptimisticData: optimisticPos as unknown as Record<string, unknown>,
+      });
+      return optimisticPos;
+    }
+    throw err;
+  }
 }
 
 /**

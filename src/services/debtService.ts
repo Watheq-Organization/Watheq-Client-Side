@@ -2,6 +2,7 @@ import { httpClient, ApiError } from '../api/httpClient';
 import type { CreateDebtPayload, DebtDto, DeleteDebtResponseDto, UpdateDebtPayload } from '../types/debt';
 import type { CustomerDto } from '../types/customer';
 import { getCustomers, getStoredNationalId } from './customerService';
+import { isOnline, enqueueOfflineItem } from './offlineSyncService';
 
 /**
  * POST https://whateq.runasp.net/api/Debt/createDebt
@@ -88,7 +89,7 @@ export function buildCreateDebtPayload(values: AddDebtFormValues): CreateDebtPay
   const cleanNotes = values.notes?.trim();
 
   let finalReason: string;
-  let finalNotes: string | null = null;
+  let finalNotes: string | null;
 
   if (cleanReason && cleanNotes) {
     if (cleanReason === cleanNotes) {
@@ -132,12 +133,50 @@ export function buildCreateDebtPayload(values: AddDebtFormValues): CreateDebtPay
 
 export async function createDebt(values: AddDebtFormValues): Promise<DebtDto> {
   const payload = buildCreateDebtPayload(values);
-  // Diagnostic only — see the matching note in toCreateDebtErrorMessage
-  // below. Logs exactly what's being sent so a rejected request can be
-  // compared against the real API contract from the browser console.
-  // eslint-disable-next-line no-console
   console.log('[createDebt] POST', CREATE_DEBT_PATH, payload);
-  return httpClient.post<DebtDto>(CREATE_DEBT_PATH, payload);
+
+  const optimisticDebt: DebtDto = {
+    id: `offline-debt-${Date.now()}`,
+    customerId: payload.customerId,
+    amount: payload.amount,
+    currencyId: payload.currencyId,
+    currencyCode: values.currencyCode || 'ILS',
+    dueDate: payload.dueDate,
+    notes: payload.notes ?? undefined,
+    reason: payload.reason,
+    status: 'معلق (أوفلاين)',
+    isOfflinePending: true,
+  };
+
+  // If already offline, enqueue immediately without failing
+  if (!isOnline()) {
+    enqueueOfflineItem({
+      type: 'CREATE_DEBT',
+      title: `تسجيل دين: ${payload.amount} ${values.currencyCode || '₪'}`,
+      endpoint: CREATE_DEBT_PATH,
+      method: 'POST',
+      payload: payload as unknown as Record<string, unknown>,
+      localOptimisticData: optimisticDebt as unknown as Record<string, unknown>,
+    });
+    return optimisticDebt;
+  }
+
+  try {
+    return await httpClient.post<DebtDto>(CREATE_DEBT_PATH, payload);
+  } catch (err: unknown) {
+    if (err instanceof ApiError && (err.status === 0 || err.message === 'NETWORK_ERROR')) {
+      enqueueOfflineItem({
+        type: 'CREATE_DEBT',
+        title: `تسجيل دين: ${payload.amount} ${values.currencyCode || '₪'}`,
+        endpoint: CREATE_DEBT_PATH,
+        method: 'POST',
+        payload: payload as unknown as Record<string, unknown>,
+        localOptimisticData: optimisticDebt as unknown as Record<string, unknown>,
+      });
+      return optimisticDebt;
+    }
+    throw err;
+  }
 }
 
 /* ---------------------------------------------------------------------- */

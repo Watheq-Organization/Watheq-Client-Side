@@ -117,8 +117,8 @@ export const Sidebar: FC<SidebarProps> = ({
             </div>
 
             <div className="flex flex-col min-w-0">
-              <span className="text-[17px] font-bold font-cairo text-white tracking-tight leading-tight">
-                وثَّـق
+              <span className="text-[19px] font-black font-jakarta text-emerald-400 tracking-tight leading-tight">
+                Watheq
               </span>
               <span className="text-[11px] text-slate-400 font-medium truncate">
                 إدارة الذمم والمبيعات

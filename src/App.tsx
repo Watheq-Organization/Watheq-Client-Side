@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { AppRoutes } from './routes/AppRoutes';
+import { OfflineSyncBanner } from './components/common/OfflineSyncBanner';
 
 export function App() {
   useEffect(() => {
@@ -13,6 +14,7 @@ export function App() {
   return (
     <div className="relative min-h-screen bg-slate-100 dark:bg-slate-700 font-cairo">
       <AppRoutes />
+      <OfflineSyncBanner />
     </div>
   );
 }

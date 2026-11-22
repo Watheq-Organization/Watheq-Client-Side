@@ -55,6 +55,7 @@ export interface CustomerDto {
   isTelegramLinked?: boolean;
   telegramLink?: string;
   balances?: CustomerCurrencyBalanceDto[];
+  isOfflinePending?: boolean;
 }
 
 /**

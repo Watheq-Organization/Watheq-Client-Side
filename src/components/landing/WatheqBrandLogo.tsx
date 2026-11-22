@@ -22,9 +22,9 @@ export const WatheqBrandLogo: React.FC<WatheqBrandLogoProps> = ({
   };
 
   const textSizes = {
-    sm: { title: 'text-lg', en: 'text-xs', sub: 'text-[10px]' },
-    md: { title: 'text-xl sm:text-2xl', en: 'text-xs sm:text-sm', sub: 'text-xs' },
-    lg: { title: 'text-2xl sm:text-3xl', en: 'text-sm sm:text-base', sub: 'text-xs sm:text-sm' },
+    sm: { en: 'text-xl font-black tracking-tight', sub: 'text-[10px]' },
+    md: { en: 'text-2xl sm:text-3xl font-black tracking-tight', sub: 'text-xs' },
+    lg: { en: 'text-3xl sm:text-4xl font-black tracking-tight', sub: 'text-xs sm:text-sm' },
   };
 
   if (variant === 'full') {
@@ -82,29 +82,21 @@ export const WatheqBrandLogo: React.FC<WatheqBrandLogoProps> = ({
         <div className="absolute -inset-1 bg-[#00A859]/15 rounded-full blur-md -z-10 animate-pulse-glow pointer-events-none"></div>
       </div>
 
-      {/* Brand Typography */}
-      <div className="flex flex-col justify-center text-right leading-tight">
-        <div className="flex items-center gap-2">
-          <span
-            className={`font-black font-cairo tracking-tight ${textSizes[size].title} ${
-              lightText ? 'text-white' : 'text-[#09152B] dark:text-[#F8FAFC]'
-            }`}
-          >
-            وثَّـق
-          </span>
-          <span className="text-emerald-500 font-bold text-sm">|</span>
-          <span
-            className={`font-bold font-jakarta tracking-wide ${textSizes[size].en} ${
-              lightText ? 'text-slate-300' : 'text-emerald-600 dark:text-emerald-400'
-            }`}
-          >
-            Watheq
-          </span>
-        </div>
+      {/* Brand Typography: English Watheq prominent & bold */}
+      <div className="flex flex-col justify-center leading-none">
+        <span
+          className={`font-black font-jakarta tracking-tight ${textSizes[size].en} ${
+            lightText
+              ? 'text-emerald-400'
+              : 'text-[#058B42] dark:text-[#00D685]'
+          }`}
+        >
+          Watheq
+        </span>
         {showSubtitle && (
           <span
-            className={`font-medium mt-0.5 ${textSizes[size].sub} ${
-              lightText ? 'text-emerald-300/80' : 'text-emerald-600 dark:text-emerald-400'
+            className={`font-medium mt-1 ${textSizes[size].sub} ${
+              lightText ? 'text-emerald-300/80' : 'text-slate-500 dark:text-slate-400'
             }`}
           >
             المنظومة الرقمية للتوثيق المالي
