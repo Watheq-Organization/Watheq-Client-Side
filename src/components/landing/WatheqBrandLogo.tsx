@@ -5,6 +5,7 @@ interface WatheqBrandLogoProps {
   size?: 'sm' | 'md' | 'lg';
   showSubtitle?: boolean;
   lightText?: boolean;
+  variant?: 'horizontal' | 'full' | 'emblem-only';
 }
 
 export const WatheqBrandLogo: React.FC<WatheqBrandLogoProps> = ({
@@ -12,6 +13,7 @@ export const WatheqBrandLogo: React.FC<WatheqBrandLogoProps> = ({
   size = 'md',
   showSubtitle = false,
   lightText = false,
+  variant = 'horizontal',
 }) => {
   const iconSizes = {
     sm: 'w-8 h-8',
@@ -25,17 +27,59 @@ export const WatheqBrandLogo: React.FC<WatheqBrandLogoProps> = ({
     lg: { title: 'text-2xl sm:text-3xl', en: 'text-sm sm:text-base', sub: 'text-xs sm:text-sm' },
   };
 
+  if (variant === 'full') {
+    return (
+      <div className={`flex items-center justify-center select-none ${className}`}>
+        <img
+          src="/logo-full.png"
+          alt="شعار وثّق Watheq"
+          className={`${size === 'sm' ? 'h-10' : size === 'md' ? 'h-14 sm:h-16' : 'h-20'} object-contain transition-transform duration-300 hover:scale-105`}
+        />
+      </div>
+    );
+  }
+
+  if (variant === 'emblem-only') {
+    return (
+      <div className={`relative ${iconSizes[size]} flex items-center justify-center shrink-0 select-none ${className}`}>
+        <img
+          src="/logo-hd.png"
+          alt="شعار وثّق"
+          className={`w-full h-full object-contain drop-shadow-[0_4px_12px_rgba(0,168,89,0.25)] transition-transform duration-300 hover:scale-105 ${
+            lightText ? 'hidden' : 'dark:hidden'
+          }`}
+        />
+        <img
+          src="/logo-dark-hd.png"
+          alt="شعار وثّق"
+          className={`w-full h-full object-contain drop-shadow-[0_4px_12px_rgba(0,168,89,0.25)] transition-transform duration-300 hover:scale-105 ${
+            lightText ? 'block' : 'hidden dark:block'
+          }`}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className={`flex items-center gap-3 select-none ${className}`}>
-      {/* Official Watheq 3D Shield Emblem */}
+      {/* Official Watheq Double Checkmark Emblem */}
       <div className={`relative ${iconSizes[size]} flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105`}>
         <img
           src="/logo-hd.png"
           alt="شعار وثّق"
-          className="w-full h-full object-contain drop-shadow-[0_4px_12px_rgba(0,214,133,0.3)]"
+          className={`w-full h-full object-contain drop-shadow-[0_4px_12px_rgba(0,168,89,0.25)] ${
+            lightText ? 'hidden' : 'dark:hidden'
+          }`}
+        />
+        <img
+          src="/logo-dark-hd.png"
+          alt="شعار وثّق"
+          className={`w-full h-full object-contain drop-shadow-[0_4px_12px_rgba(0,168,89,0.25)] ${
+            lightText ? 'block' : 'hidden dark:block'
+          }`}
         />
         {/* Subtle ambient glow behind emblem */}
-        <div className="absolute -inset-1 bg-[#00D685]/15 rounded-full blur-md -z-10 animate-pulse-glow pointer-events-none"></div>
+        <div className="absolute -inset-1 bg-[#00A859]/15 rounded-full blur-md -z-10 animate-pulse-glow pointer-events-none"></div>
       </div>
 
       {/* Brand Typography */}
@@ -43,15 +87,15 @@ export const WatheqBrandLogo: React.FC<WatheqBrandLogoProps> = ({
         <div className="flex items-center gap-2">
           <span
             className={`font-black font-cairo tracking-tight ${textSizes[size].title} ${
-              lightText ? 'text-white' : 'text-[#0F172A] dark:text-white'
+              lightText ? 'text-white' : 'text-[#09152B] dark:text-[#F8FAFC]'
             }`}
           >
             وثَّـق
           </span>
-          <span className="text-[#00D685] font-bold text-sm">|</span>
+          <span className="text-emerald-500 font-bold text-sm">|</span>
           <span
             className={`font-bold font-jakarta tracking-wide ${textSizes[size].en} ${
-              lightText ? 'text-slate-300' : 'text-slate-500 dark:text-slate-300'
+              lightText ? 'text-slate-300' : 'text-emerald-600 dark:text-emerald-400'
             }`}
           >
             Watheq

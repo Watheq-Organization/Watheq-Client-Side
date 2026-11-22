@@ -16,36 +16,36 @@ import {
 
 const BENTO_STYLES = `
 .wq-bento {
-  --wq-foreground: #18332d;
-  --wq-background: #f8fbf9;
+  --wq-foreground: #09152B;
+  --wq-background: #F5F6F8;
   --wq-card: #ffffff;
 
-  --wq-muted-foreground: #647871;
-  --wq-border: #e2ebe7;
+  --wq-muted-foreground: #64748B;
+  --wq-border: #E2E8F0;
 
-  --wq-brand: #0f8069;
-  --wq-surface-soft: #f0f6f3;
+  --wq-brand: #058B42;
+  --wq-surface-soft: #F1F5F9;
 
   --wq-shadow-card:
-    0 1px 2px rgba(15, 65, 52, 0.04),
-    0 12px 32px -16px rgba(15, 65, 52, 0.16);
+    0 1px 2px rgba(9, 21, 43, 0.04),
+    0 12px 32px -16px rgba(9, 21, 43, 0.12);
 
   --wq-shadow-float:
-    0 30px 60px -24px rgba(15, 65, 52, 0.25);
+    0 30px 60px -24px rgba(9, 21, 43, 0.2);
 
   color: var(--wq-foreground);
 }
 
 .dark .wq-bento {
-  --wq-foreground: #f4f4f5;
-  --wq-background: #18181b;
-  --wq-card: #202023;
+  --wq-foreground: #F8FAFC;
+  --wq-background: #0B0F19;
+  --wq-card: #111827;
 
-  --wq-muted-foreground: #a1a1aa;
-  --wq-border: #333338;
+  --wq-muted-foreground: #94A3B8;
+  --wq-border: #1E293B;
 
-  --wq-brand: #0f8069;
-  --wq-surface-soft: #27272a;
+  --wq-brand: #058B42;
+  --wq-surface-soft: #1E293B;
 
   --wq-shadow-card:
     0 1px 2px rgba(0, 0, 0, 0.3),

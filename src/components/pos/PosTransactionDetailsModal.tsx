@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, type FC } from 'react';
+import { useState, useEffect, type FC } from 'react';
 import {
   X,
   Printer,
@@ -35,32 +35,42 @@ export const PosTransactionDetailsModal: FC<PosTransactionDetailsModalProps> = (
   currencySymbol = '₪',
 }) => {
   const [details, setDetails] = useState<PosTransactionDetails | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState(false);
+  const [refreshCounter, setRefreshCounter] = useState(0);
+  const [prevId, setPrevId] = useState<string | null>(null);
 
-  const fetchDetails = useCallback(async (id: string) => {
-    setIsLoading(true);
+  // Reset state when transactionId or isOpen changes
+  if (transactionId !== prevId) {
+    setPrevId(transactionId);
+    setDetails(null);
     setErrorMessage(null);
-    try {
-      const data = await getPosTransactionDetails(id);
-      setDetails(data);
-    } catch (err) {
-      setErrorMessage(toPosErrorMessage(err, 'تعذر تحميل تفاصيل المعاملة. يرجى المحاولة مرة أخرى.'));
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+    setCopiedId(false);
+  }
+
+  const isLoading = Boolean(isOpen && transactionId && !details && !errorMessage);
 
   useEffect(() => {
-    if (isOpen && transactionId) {
-      fetchDetails(transactionId);
-    } else {
-      setDetails(null);
-      setErrorMessage(null);
-      setCopiedId(false);
-    }
-  }, [isOpen, transactionId, fetchDetails]);
+    if (!isOpen || !transactionId) return;
+
+    let isMounted = true;
+
+    getPosTransactionDetails(transactionId)
+      .then((data) => {
+        if (isMounted) {
+          setDetails(data);
+        }
+      })
+      .catch((err) => {
+        if (isMounted) {
+          setErrorMessage(toPosErrorMessage(err, 'تعذر تحميل تفاصيل المعاملة. يرجى المحاولة مرة أخرى.'));
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isOpen, transactionId, refreshCounter]);
 
   if (!isOpen) return null;
 
@@ -73,6 +83,12 @@ export const PosTransactionDetailsModal: FC<PosTransactionDetailsModalProps> = (
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleRetry = () => {
+    setDetails(null);
+    setErrorMessage(null);
+    setRefreshCounter((c) => c + 1);
   };
 
   const handleShareWhatsApp = () => {
@@ -111,25 +127,25 @@ export const PosTransactionDetailsModal: FC<PosTransactionDetailsModalProps> = (
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-fadeIn print:p-0 print:bg-white print:static"
       dir="rtl"
     >
-      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[92vh] print:max-w-none print:shadow-none print:border-none print:w-full">
+      <div className="bg-white dark:bg-[#111827] rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col max-h-[92vh] print:max-w-none print:shadow-none print:border-none print:w-full">
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between shrink-0 print:hidden">
+        <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F19]/60 flex items-center justify-between shrink-0 print:hidden">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
               <Receipt className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-extrabold text-slate-900 dark:text-white text-base">
+                <h3 className="font-extrabold text-[#09152B] dark:text-[#F8FAFC] text-base">
                   تفاصيل معاملة نقطة البيع
                 </h3>
                 {transactionId && (
-                  <span className="font-mono text-xs px-2.5 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold flex items-center gap-1">
+                  <span className="font-jakarta tabular-nums text-xs px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold flex items-center gap-1 border border-slate-200/60 dark:border-slate-700">
                     {transactionId}
                     <button
                       type="button"
                       onClick={handleCopyId}
-                      className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                      className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
                       title="نسخ المعرف"
                     >
                       {copiedId ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
@@ -146,7 +162,7 @@ export const PosTransactionDetailsModal: FC<PosTransactionDetailsModalProps> = (
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center transition-colors cursor-pointer"
             aria-label="إغلاق"
           >
             <X className="w-5 h-5" />
@@ -176,7 +192,7 @@ export const PosTransactionDetailsModal: FC<PosTransactionDetailsModalProps> = (
               {transactionId && (
                 <button
                   type="button"
-                  onClick={() => fetchDetails(transactionId)}
+                  onClick={handleRetry}
                   className="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
                 >
                   <RotateCw className="w-3.5 h-3.5" />
@@ -191,7 +207,7 @@ export const PosTransactionDetailsModal: FC<PosTransactionDetailsModalProps> = (
               {/* Top Overview Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {/* Sale Type */}
-                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex flex-col justify-between">
+                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#0B0F19]/60 border border-slate-200/60 dark:border-slate-800 flex flex-col justify-between">
                   <span className="text-[11px] font-semibold text-slate-400">نوع المعاملة</span>
                   <div className="mt-1 flex items-center gap-1.5">
                     {details.transactionType === 'Debt' ? (
@@ -213,7 +229,7 @@ export const PosTransactionDetailsModal: FC<PosTransactionDetailsModalProps> = (
                 </div>
 
                 {/* Payment Method */}
-                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex flex-col justify-between">
+                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#0B0F19]/60 border border-slate-200/60 dark:border-slate-800 flex flex-col justify-between">
                   <span className="text-[11px] font-semibold text-slate-400">طريقة الدفع</span>
                   <div className="mt-1 flex items-center gap-1.5">
                     {details.paymentMethod === 'Cash' && (
@@ -235,7 +251,7 @@ export const PosTransactionDetailsModal: FC<PosTransactionDetailsModalProps> = (
                 </div>
 
                 {/* Customer */}
-                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex flex-col justify-between">
+                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#0B0F19]/60 border border-slate-200/60 dark:border-slate-800 flex flex-col justify-between">
                   <span className="text-[11px] font-semibold text-slate-400">العميل</span>
                   <div className="mt-1 flex items-center gap-1.5">
                     <User className="w-3.5 h-3.5 text-slate-400" />
@@ -251,11 +267,11 @@ export const PosTransactionDetailsModal: FC<PosTransactionDetailsModalProps> = (
                 </div>
 
                 {/* Date */}
-                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex flex-col justify-between">
+                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#0B0F19]/60 border border-slate-200/60 dark:border-slate-800 flex flex-col justify-between">
                   <span className="text-[11px] font-semibold text-slate-400">التاريخ والوقت</span>
                   <div className="mt-1 flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300 font-jakarta tabular-nums">
                       {formatApiDate(details.createdAt, true) || '—'}
                     </span>
                   </div>
@@ -268,16 +284,16 @@ export const PosTransactionDetailsModal: FC<PosTransactionDetailsModalProps> = (
                   <h4 className="text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                     <Package className="w-4 h-4 text-slate-400" />
                     <span>المنتجات المشتراة</span>
-                    <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 text-[11px]">
+                    <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 text-[11px] font-jakarta tabular-nums">
                       {details.items?.length || 0}
                     </span>
                   </h4>
                 </div>
 
-                <div className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-2xs">
+                <div className="border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden shadow-2xs">
                   <div className="overflow-x-auto">
                     <table className="w-full text-right text-xs">
-                      <thead className="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-800">
+                      <thead className="bg-slate-50 dark:bg-[#0B0F19]/60 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200/80 dark:border-slate-800">
                         <tr>
                           <th className="py-2.5 px-3">#</th>
                           <th className="py-2.5 px-3">المنتج</th>
@@ -293,7 +309,7 @@ export const PosTransactionDetailsModal: FC<PosTransactionDetailsModalProps> = (
                               key={`${item.productId}-${idx}`}
                               className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors"
                             >
-                              <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px]">
+                              <td className="py-2.5 px-3 text-slate-400 font-jakarta tabular-nums text-[11px]">
                                 {idx + 1}
                               </td>
                               <td className="py-2.5 px-3">
@@ -301,18 +317,18 @@ export const PosTransactionDetailsModal: FC<PosTransactionDetailsModalProps> = (
                                   {item.productName}
                                 </div>
                                 {item.barcode && (
-                                  <div className="text-[10px] font-mono text-slate-400">
+                                  <div className="text-[10px] font-jakarta tabular-nums text-slate-400">
                                     {item.barcode}
                                   </div>
                                 )}
                               </td>
-                              <td className="py-2.5 px-3 text-center font-bold text-slate-700 dark:text-slate-300 font-mono">
+                              <td className="py-2.5 px-3 text-center font-bold text-slate-700 dark:text-slate-300 font-jakarta tabular-nums">
                                 {item.quantity}
                               </td>
-                              <td className="py-2.5 px-3 text-left font-mono text-slate-600 dark:text-slate-400">
+                              <td className="py-2.5 px-3 text-left font-jakarta tabular-nums text-slate-600 dark:text-slate-400">
                                 {currencySymbol} {item.unitPrice.toFixed(2)}
                               </td>
-                              <td className="py-2.5 px-3 text-left font-mono font-black text-slate-900 dark:text-white">
+                              <td className="py-2.5 px-3 text-left font-jakarta tabular-nums font-black text-slate-900 dark:text-white">
                                 {currencySymbol} {item.subTotal.toFixed(2)}
                               </td>
                             </tr>
@@ -331,7 +347,7 @@ export const PosTransactionDetailsModal: FC<PosTransactionDetailsModalProps> = (
               </div>
 
               {/* Total Financial Summary Box */}
-              <div className="p-4 rounded-2xl bg-gradient-to-l from-slate-900 to-[#123663] text-white flex items-center justify-between shadow-sm">
+              <div className="p-4 rounded-2xl bg-[#09152B] dark:bg-[#0B0F19] border border-slate-800 text-white flex items-center justify-between shadow-sm">
                 <div>
                   <span className="text-xs text-slate-300 block">المبلغ الإجمالي للمعاملة</span>
                   <span className="text-[11px] text-emerald-400 font-medium">
@@ -339,7 +355,7 @@ export const PosTransactionDetailsModal: FC<PosTransactionDetailsModalProps> = (
                   </span>
                 </div>
                 <div className="text-left">
-                  <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-white">
+                  <span className="text-2xl sm:text-3xl font-black font-jakarta tabular-nums tracking-tight text-white">
                     {currencySymbol} {details.totalAmount.toFixed(2)}
                   </span>
                 </div>
@@ -349,13 +365,13 @@ export const PosTransactionDetailsModal: FC<PosTransactionDetailsModalProps> = (
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between shrink-0 print:hidden">
+        <div className="p-4 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F19]/60 flex items-center justify-between shrink-0 print:hidden">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handlePrint}
               disabled={isLoading || !details}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 border border-slate-200/60 dark:border-slate-700"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>طباعة</span>
@@ -375,7 +391,7 @@ export const PosTransactionDetailsModal: FC<PosTransactionDetailsModalProps> = (
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 bg-[#123663] hover:bg-[#0c2444] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
+            className="px-5 py-2 bg-[#09152B] hover:bg-[#15233c] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
           >
             إغلاق
           </button>

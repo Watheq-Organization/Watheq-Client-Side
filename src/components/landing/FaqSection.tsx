@@ -9,43 +9,43 @@ import { ChevronDown } from 'lucide-react';
 
 const FAQ_STYLES = `
 .wq-faq {
-  --wq-foreground: #18332d;
-  --wq-background: #f8fbf9;
+  --wq-foreground: #09152B;
+  --wq-background: #F5F6F8;
   --wq-card: #ffffff;
 
-  --wq-primary: #0f8069;
+  --wq-primary: #058B42;
   --wq-primary-foreground: #ffffff;
 
-  --wq-muted-foreground: #647871;
-  --wq-border: #e2ebe7;
-  --wq-input: #dce7e2;
+  --wq-muted-foreground: #64748B;
+  --wq-border: #E2E8F0;
+  --wq-input: #E2E8F0;
 
-  --wq-ring: #0f8069;
-  --wq-brand: #0f8069;
-  --wq-brand-deep: #096653;
+  --wq-ring: #058B42;
+  --wq-brand: #058B42;
+  --wq-brand-deep: #035226;
 
-  --wq-surface-soft: #f0f6f3;
+  --wq-surface-soft: #F1F5F9;
 
   color: var(--wq-foreground);
 }
 
 .dark .wq-faq {
-  --wq-foreground: #f4f4f5;
-  --wq-background: #18181b;
-  --wq-card: #202023;
+  --wq-foreground: #F8FAFC;
+  --wq-background: #0B0F19;
+  --wq-card: #111827;
 
-  --wq-primary: #0f8069;
+  --wq-primary: #058B42;
   --wq-primary-foreground: #ffffff;
 
-  --wq-muted-foreground: #a1a1aa;
-  --wq-border: #333338;
-  --wq-input: #3f3f46;
+  --wq-muted-foreground: #94A3B8;
+  --wq-border: #1E293B;
+  --wq-input: #1E293B;
 
-  --wq-ring: #0f8069;
-  --wq-brand: #0f8069;
-  --wq-brand-deep: #0b6957;
+  --wq-ring: #058B42;
+  --wq-brand: #058B42;
+  --wq-brand-deep: #00A859;
 
-  --wq-surface-soft: #27272a;
+  --wq-surface-soft: #1E293B;
 }
 
 .wq-faq-panel {

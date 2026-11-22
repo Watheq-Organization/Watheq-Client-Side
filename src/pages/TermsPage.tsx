@@ -24,8 +24,8 @@ interface TermSectionProps {
 const TermSection: FC<TermSectionProps> = ({ icon, title, children }) => (
   <section className="py-5 first:pt-0">
     <div className="flex items-center gap-2 mb-2.5">
-      <h2 className="text-lg sm:text-xl font-bold text-[#0c2444] dark:text-blue-400 font-cairo">{title}</h2>
-      <span className="text-emerald-600">{icon}</span>
+      <h2 className="text-lg sm:text-xl font-bold text-[#09152B] dark:text-[#F8FAFC] font-cairo">{title}</h2>
+      <span className="text-emerald-600 dark:text-emerald-400">{icon}</span>
     </div>
     <div className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-400 leading-relaxed space-y-2">
       {children}
@@ -43,21 +43,23 @@ const TermSection: FC<TermSectionProps> = ({ icon, title, children }) => (
  */
 export const TermsPage: FC = () => {
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200 font-cairo antialiased">
+    <div className="min-h-screen flex flex-col justify-between bg-[#F5F6F8] dark:bg-[#0B0F19] text-[#09152B] dark:text-[#F8FAFC] font-cairo antialiased">
       <Navbar />
 
       <main className="flex-grow max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-10 py-8 lg:py-14">
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-6 sm:p-10">
+        <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs p-6 sm:p-10">
           {/* Card Header */}
-          <div className="text-right pb-5 mb-5 border-b border-slate-100 dark:border-slate-700">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0c2444] dark:text-blue-400 font-cairo tracking-tight">
+          <div className="text-right pb-5 mb-5 border-b border-slate-100 dark:border-slate-800">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#09152B] dark:text-[#F8FAFC] font-cairo tracking-tight">
               شروط الاستخدام
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-2">تاريخ آخر تحديث: 17 سبتمبر 2026</p>
+            <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-2 font-jakarta tabular-nums">
+              تاريخ آخر تحديث: 17 سبتمبر 2026
+            </p>
           </div>
 
           {/* Sections */}
-          <div className="divide-y divide-slate-100 dark:divide-slate-700">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
             <TermSection icon={<PenLine className="w-5 h-5" />} title="1. مقدمة">
               <p>
                 مرحباً بكم في وثّق. تحكم هذه الشروط والأحكام وصولكم واستخدامكم لمنصة وثّق لإدارة
@@ -82,9 +84,9 @@ export const TermsPage: FC = () => {
             </TermSection>
 
             {/* Important Notice */}
-            <div className="my-5 py-4 pr-4 pl-4 bg-blue-50 border-r-4 border-emerald-500 rounded-lg text-right">
+            <div className="my-5 py-4 pr-4 pl-4 bg-emerald-50/60 dark:bg-emerald-950/30 border-r-4 border-emerald-500 rounded-lg text-right">
               <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                <span className="font-bold">ملاحظة هامة:</span> يجب إخطار إدارة وثّق فوراً في حال
+                <span className="font-bold text-emerald-800 dark:text-emerald-300">ملاحظة هامة:</span> يجب إخطار إدارة وثّق فوراً في حال
                 الاشتباه بأي وصول غير مصرح به لحسابكم.
               </p>
             </div>
@@ -117,10 +119,10 @@ export const TermsPage: FC = () => {
           </div>
 
           {/* Bottom Action */}
-          <div className="pt-6 mt-2 border-t border-slate-100 dark:border-slate-700 flex justify-center">
+          <div className="pt-6 mt-2 border-t border-slate-100 dark:border-slate-800 flex justify-center">
             <button
               type="button"
-              className="bg-[#0c2444] dark:bg-blue-600 hover:bg-[#123663] dark:hover:bg-blue-700 text-white px-10 py-3 rounded-lg text-sm sm:text-base font-bold shadow-sm transition-all duration-200 active:scale-[0.99] cursor-pointer"
+              className="bg-[#058b42] hover:bg-[#047738] text-white px-10 py-3 rounded-xl text-sm sm:text-base font-bold shadow-xs transition-all duration-200 active:scale-[0.99] cursor-pointer"
             >
               أوافق على الشروط
             </button>

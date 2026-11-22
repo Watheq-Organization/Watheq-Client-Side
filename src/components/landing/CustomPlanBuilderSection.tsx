@@ -11,15 +11,15 @@ import { PATHS } from '../../routes/paths';
 
 const CUSTOM_STYLES = `
 .wq-custom {
-  --wq-foreground: #18332d;
+  --wq-foreground: #09152B;
   --wq-card: #ffffff;
-  --wq-primary: #0f8069;
+  --wq-primary: #058B42;
   --wq-primary-foreground: #ffffff;
-  --wq-muted-foreground: #647871;
-  --wq-border: #e2ebe7;
-  --wq-input: #dce7e2;
-  --wq-brand: #0f8069;
-  --wq-surface-soft: #f0f6f3;
+  --wq-muted-foreground: #64748B;
+  --wq-border: #E2E8F0;
+  --wq-input: #E2E8F0;
+  --wq-brand: #058B42;
+  --wq-surface-soft: #F1F5F9;
 
   /* Fixed green palette (summary panel, identical in light and dark) */
   --wq-on-deep: #ffffff;
@@ -29,15 +29,15 @@ const CUSTOM_STYLES = `
 }
 
 .dark .wq-custom {
-  --wq-foreground: #f4f4f5;
-  --wq-card: #202023;
-  --wq-primary: #0f8069;
+  --wq-foreground: #F8FAFC;
+  --wq-card: #111827;
+  --wq-primary: #058B42;
   --wq-primary-foreground: #ffffff;
-  --wq-muted-foreground: #a1a1aa;
-  --wq-border: #333338;
-  --wq-input: #3f3f46;
-  --wq-brand: #0f8069;
-  --wq-surface-soft: #27272a;
+  --wq-muted-foreground: #94A3B8;
+  --wq-border: #1E293B;
+  --wq-input: #1E293B;
+  --wq-brand: #058B42;
+  --wq-surface-soft: #1E293B;
 }
 
 .wq-custom {
@@ -46,7 +46,7 @@ const CUSTOM_STYLES = `
 }
 
 .wq-custom-deep-gradient {
-  background: #0f8069;
+  background: linear-gradient(135deg, #058B42 0%, #035226 100%);
 }
 
 @keyframes wq-cu-up {

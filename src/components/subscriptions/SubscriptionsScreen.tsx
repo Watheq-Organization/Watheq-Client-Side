@@ -36,6 +36,7 @@ export const SubscriptionsScreen: FC = () => {
   const [isFromApi, setIsFromApi] = useState<boolean>(false);
   const [statusCode, setStatusCode] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [refreshCounter, setRefreshCounter] = useState<number>(0);
 
   // Checkout Modal State
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
@@ -45,49 +46,63 @@ export const SubscriptionsScreen: FC = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [checkoutRedirecting, setCheckoutRedirecting] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const loadPlans = async (showRefreshIndicator = false) => {
+  // Derive initial toast feedback lazily from search params without cascading effect
+  const [toastMessage, setToastMessage] = useState<string | null>(() => {
+    const status = searchParams.get('status');
+    if (status === 'success') {
+      return 'تمت عملية الاشتراك والدفع بنجاح! تم ترقية باقتك.';
+    }
+    if (status === 'cancelled') {
+      return 'تم إلغاء عملية الدفع. يمكنك إعادة المحاولة في أي وقت.';
+    }
+    return null;
+  });
+
+  const triggerRefresh = (showRefreshIndicator = false) => {
     if (showRefreshIndicator) {
       setIsRefreshing(true);
     } else {
       setIsLoading(true);
     }
-
-    try {
-      const result = await getSubscriptionPlans();
-      setPlans(result.plans);
-      setIsFromApi(result.fromApi);
-      setStatusCode(result.status);
-      setErrorMessage(result.error || null);
-    } catch {
-      setPlans([]);
-      setStatusCode(500);
-      setErrorMessage('حدث خطأ غير متوقع أثناء محاولة الاتصال بخادم الاشتراكات.');
-    } finally {
-      setIsLoading(false);
-      setIsRefreshing(false);
-    }
+    setRefreshCounter((c) => c + 1);
   };
 
   useEffect(() => {
-    loadPlans();
-  }, []);
+    let isMounted = true;
 
-  // Handle return from payment gateway (e.g. Stripe checkout)
+    getSubscriptionPlans()
+      .then((result) => {
+        if (!isMounted) return;
+        setPlans(result.plans);
+        setIsFromApi(result.fromApi);
+        setStatusCode(result.status);
+        setErrorMessage(result.error || null);
+      })
+      .catch(() => {
+        if (!isMounted) return;
+        setPlans([]);
+        setStatusCode(500);
+        setErrorMessage('حدث خطأ غير متوقع أثناء محاولة الاتصال بخادم الاشتراكات.');
+      })
+      .finally(() => {
+        if (isMounted) {
+          setIsLoading(false);
+          setIsRefreshing(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [refreshCounter]);
+
+  // Clean URL search parameters after reading status
   useEffect(() => {
-    const status = searchParams.get('status');
-    if (status === 'success') {
-      setToastMessage('تمت عملية الاشتراك والدفع بنجاح! تم ترقية باقتك.');
+    if (searchParams.has('status')) {
       const next = new URLSearchParams(searchParams);
       next.delete('status');
       next.delete('session_id');
-      setSearchParams(next, { replace: true });
-      loadPlans();
-    } else if (status === 'cancelled') {
-      setToastMessage('تم إلغاء عملية الدفع. يمكنك إعادة المحاولة في أي وقت.');
-      const next = new URLSearchParams(searchParams);
-      next.delete('status');
       setSearchParams(next, { replace: true });
     }
   }, [searchParams, setSearchParams]);
@@ -132,7 +147,7 @@ export const SubscriptionsScreen: FC = () => {
       setTimeout(() => {
         setIsSuccess(false);
         setSelectedPlan(null);
-        loadPlans();
+        triggerRefresh();
       }, 2000);
     } else {
       setIsProcessing(false);
@@ -194,7 +209,7 @@ export const SubscriptionsScreen: FC = () => {
 
   return (
     <div
-      className="min-h-screen bg-[#f8fafc] dark:bg-slate-900 text-slate-800 dark:text-slate-200 flex font-cairo antialiased"
+      className="min-h-screen bg-[#F5F6F8] dark:bg-[#0B0F19] text-slate-800 dark:text-slate-200 flex font-cairo antialiased"
       dir="rtl"
     >
       {/* Sidebar */}
@@ -218,18 +233,18 @@ export const SubscriptionsScreen: FC = () => {
           {/* Hero Section */}
           <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 relative">
             <div className="flex items-center justify-center gap-2 mb-3">
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-cairo text-[#051838] dark:text-white tracking-tight">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-cairo text-[#09152B] dark:text-[#F8FAFC] tracking-tight">
                 اختر الخطة المناسبة لنمو أعمالك
               </h1>
               <button
                 type="button"
-                onClick={() => loadPlans(true)}
+                onClick={() => triggerRefresh(true)}
                 disabled={isRefreshing || isLoading}
                 title="تحديث الباقات من الخادم"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-[#051838] dark:text-white hover:bg-slate-100 dark:hover:bg-slate-600 dark:bg-slate-700 transition-colors cursor-pointer disabled:opacity-50"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-[#09152B] dark:hover:text-[#F8FAFC] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw
-                  className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#051838] dark:text-white' : ''}`}
+                  className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#09152B] dark:text-[#F8FAFC]' : ''}`}
                 />
               </button>
             </div>
@@ -251,7 +266,7 @@ export const SubscriptionsScreen: FC = () => {
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 p-6 sm:p-8 animate-pulse flex flex-col justify-between h-96"
+                  className="bg-white dark:bg-[#111827] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 animate-pulse flex flex-col justify-between h-96 shadow-xs"
                 >
                   <div className="space-y-4">
                     <div className="h-6 bg-slate-200 rounded-full w-24 mx-auto" />
@@ -273,12 +288,12 @@ export const SubscriptionsScreen: FC = () => {
 
           {/* 404 / Empty / Error State when no plans are in the database */}
           {!isLoading && plans.length === 0 && (
-            <div className="max-w-2xl mx-auto my-8 text-center bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/90 p-8 sm:p-12 shadow-xs space-y-5">
+            <div className="max-w-2xl mx-auto my-8 text-center bg-white dark:bg-[#111827] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-8 sm:p-12 shadow-xs space-y-5">
               <div
                 className={`w-20 h-20 rounded-3xl flex items-center justify-center mx-auto shadow-inner ${
                   statusCode === 404
-                    ? 'bg-amber-50 border border-amber-200 text-amber-600'
-                    : 'bg-rose-50 border border-rose-100 text-rose-600'
+                    ? 'bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-amber-600'
+                    : 'bg-rose-50 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/50 text-rose-600'
                 }`}
               >
                 {statusCode === 404 ? (
@@ -290,16 +305,16 @@ export const SubscriptionsScreen: FC = () => {
 
               <div className="space-y-2">
                 <span
-                  className={`inline-block px-3 py-1 rounded-full text-xs font-bold font-mono ${
+                  className={`inline-block px-3 py-1 rounded-full text-xs font-bold font-jakarta tabular-nums ${
                     statusCode === 404
-                      ? 'bg-amber-100 text-amber-800'
-                      : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                      ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   {statusCode ? `HTTP ${statusCode}` : 'خطأ'}
                 </span>
 
-                <h2 className="text-xl sm:text-2xl font-black font-cairo text-slate-900 dark:text-white">
+                <h2 className="text-xl sm:text-2xl font-black font-cairo text-[#09152B] dark:text-[#F8FAFC]">
                   {statusCode === 404
                     ? 'لا توجد باقات اشتراك مضافة (404 Not Found)'
                     : 'تعذر تحميل باقات الاشتراك'}
@@ -314,9 +329,9 @@ export const SubscriptionsScreen: FC = () => {
               <div className="pt-2 flex items-center justify-center gap-3">
                 <button
                   type="button"
-                  onClick={() => loadPlans(true)}
+                  onClick={() => triggerRefresh(true)}
                   disabled={isRefreshing}
-                  className="bg-[#051838] hover:bg-[#072454] text-white px-6 py-3 rounded-xl font-bold text-sm flex items-center gap-2 shadow-md transition-all cursor-pointer active:scale-98"
+                  className="bg-[#09152B] hover:bg-[#15233c] text-white px-6 py-3 rounded-xl font-bold text-sm flex items-center gap-2 shadow-xs transition-all cursor-pointer active:scale-98"
                 >
                   <RefreshCw
                     className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`}
@@ -338,8 +353,8 @@ export const SubscriptionsScreen: FC = () => {
                     key={plan.id}
                     className={`relative rounded-3xl transition-all duration-300 flex flex-col justify-between p-6 sm:p-8 ${
                       isDark
-                        ? 'bg-[#051838] dark:bg-blue-600 text-white shadow-2xl ring-4 ring-[#051838]/10 md:-translate-y-3 z-10'
-                        : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200/90 shadow-xs hover:shadow-lg hover:-translate-y-1'
+                        ? 'bg-[#09152B] dark:bg-[#111827] text-white border border-emerald-500/30 shadow-xl ring-2 ring-emerald-500/20 md:-translate-y-3 z-10'
+                        : 'bg-white dark:bg-[#111827] text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:-translate-y-1'
                     }`}
                   >
                     <div>
@@ -347,11 +362,11 @@ export const SubscriptionsScreen: FC = () => {
                       <div className="flex items-center justify-between mb-5">
                         {isDark ? (
                           <>
-                            <span className="bg-[#22c55e] text-white text-xs font-bold px-3 py-1 rounded-full shadow-xs flex items-center gap-1">
+                            <span className="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-xs flex items-center gap-1">
                               <Sparkles className="w-3.5 h-3.5" />
                               الأكثر طلباً
                             </span>
-                            <span className="bg-white/10 text-blue-100 text-xs font-medium px-3.5 py-1 rounded-full border border-white/15">
+                            <span className="bg-white/10 text-slate-200 text-xs font-medium px-3.5 py-1 rounded-full border border-white/15">
                               {plan.badge}
                             </span>
                           </>
@@ -360,14 +375,14 @@ export const SubscriptionsScreen: FC = () => {
                             <span
                               className={`text-xs font-bold px-4 py-1 rounded-full ${
                                 plan.badgeType === 'basic'
-                                  ? 'bg-[#e0f2fe] text-[#0284c7]'
-                                  : 'bg-[#ede9fe] text-[#6366f1]'
+                                  ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
+                                  : 'bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300'
                               }`}
                             >
                               {plan.badge}
                             </span>
                             {plan.isCurrent && (
-                              <span className="text-xs font-bold px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1">
+                              <span className="text-xs font-bold px-3 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1 font-jakarta tabular-nums">
                                 <Award className="w-3.5 h-3.5" />
                                 باقتك الحالية
                               </span>
@@ -380,15 +395,15 @@ export const SubscriptionsScreen: FC = () => {
                       <div className="text-center mb-4">
                         <div className="flex items-baseline justify-center gap-1.5">
                           <span
-                            className={`text-3xl sm:text-4xl font-black font-cairo ${
-                              isDark ? 'text-white' : 'text-[#051838] dark:text-white'
+                            className={`text-3xl sm:text-4xl font-black font-jakarta tabular-nums ${
+                              isDark ? 'text-white' : 'text-[#09152B] dark:text-[#F8FAFC]'
                             }`}
                           >
                             {plan.price}
                           </span>
                           {plan.period && (
                             <span
-                              className={`text-sm font-semibold ${
+                              className={`text-sm font-semibold font-jakarta tabular-nums ${
                                 isDark ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'
                               }`}
                             >
@@ -407,7 +422,7 @@ export const SubscriptionsScreen: FC = () => {
 
                       <div
                         className={`h-px w-full my-6 ${
-                          isDark ? 'bg-white/10' : 'bg-slate-100 dark:bg-slate-700'
+                          isDark ? 'bg-white/10' : 'bg-slate-100 dark:bg-slate-800'
                         }`}
                       />
 
@@ -420,7 +435,7 @@ export const SubscriptionsScreen: FC = () => {
                                 <Check className="w-3.5 h-3.5 stroke-[3]" />
                               </div>
                             ) : (
-                              <div className="w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-400 flex items-center justify-center shrink-0">
+                              <div className="w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center shrink-0">
                                 <X className="w-3.5 h-3.5 stroke-[2.5]" />
                               </div>
                             )}
@@ -448,7 +463,7 @@ export const SubscriptionsScreen: FC = () => {
                         <button
                           type="button"
                           onClick={() => handleOpenPlanModal(plan)}
-                          className="w-full bg-[#058b42] hover:bg-[#047738] text-white font-bold py-3.5 rounded-xl shadow-lg shadow-[#058b42]/30 transition-all duration-200 cursor-pointer active:scale-98"
+                          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-xs transition-all duration-200 cursor-pointer active:scale-98"
                         >
                           {plan.buttonText}
                         </button>
@@ -458,7 +473,7 @@ export const SubscriptionsScreen: FC = () => {
                         <button
                           type="button"
                           onClick={() => handleOpenPlanModal(plan)}
-                          className="w-full bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 dark:bg-slate-800/50 text-[#051838] dark:text-white border border-[#051838] font-bold py-3 rounded-xl transition-all duration-200 cursor-pointer active:scale-98"
+                          className="w-full bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-slate-800 text-[#09152B] dark:text-[#F8FAFC] border border-slate-300 dark:border-slate-700 font-bold py-3 rounded-xl transition-all duration-200 cursor-pointer active:scale-98"
                         >
                           {plan.buttonText}
                         </button>
@@ -468,7 +483,7 @@ export const SubscriptionsScreen: FC = () => {
                         <button
                           type="button"
                           onClick={() => handleOpenPlanModal(plan)}
-                          className="w-full bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 dark:bg-slate-800/50 text-[#051838] dark:text-white border border-slate-300 font-bold py-3 rounded-xl transition-all duration-200 cursor-pointer active:scale-98"
+                          className="w-full bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-slate-800 text-[#09152B] dark:text-[#F8FAFC] border border-slate-200/80 dark:border-slate-800 font-bold py-3 rounded-xl transition-all duration-200 cursor-pointer active:scale-98"
                         >
                           {plan.buttonText}
                         </button>
@@ -483,15 +498,15 @@ export const SubscriptionsScreen: FC = () => {
           {/* Comparison Table Section (only if plans exist) */}
           {!isLoading && plans.length > 0 && (
             <div className="max-w-6xl mx-auto mb-14">
-              <h2 className="text-xl sm:text-2xl font-bold font-cairo text-[#051838] dark:text-white mb-6 text-center sm:text-right">
+              <h2 className="text-xl sm:text-2xl font-bold font-cairo text-[#09152B] dark:text-[#F8FAFC] mb-6 text-center sm:text-right">
                 قارن الميزات بالتفصيل
               </h2>
 
-              <div className="overflow-x-auto rounded-2xl border border-slate-200/90 bg-white dark:bg-slate-800 shadow-2xs">
+              <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#111827] shadow-xs">
                 <table className="w-full text-right border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200/90 divide-x divide-x-reverse divide-slate-100 dark:divide-slate-700">
-                      <th className="py-4 px-6 bg-slate-50/70 dark:bg-slate-800/70 font-bold text-slate-700 dark:text-slate-300 w-1/4">
+                    <tr className="border-b border-slate-200/80 dark:border-slate-800 divide-x divide-x-reverse divide-slate-100 dark:divide-slate-800">
+                      <th className="py-4 px-6 bg-slate-50/80 dark:bg-[#0B0F19]/60 font-bold text-slate-700 dark:text-slate-300 w-1/4">
                         الميزة
                       </th>
                       {plans.map((p) => (
@@ -499,8 +514,8 @@ export const SubscriptionsScreen: FC = () => {
                           key={p.id}
                           className={`py-4 px-6 font-bold text-center ${
                             p.isPopular
-                              ? 'bg-[#eff6ff] dark:bg-blue-900/20 text-[#1e40af] dark:text-blue-300 border-x border-blue-100 dark:border-blue-900/30'
-                              : 'bg-slate-50/70 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300'
+                              ? 'bg-blue-50/40 dark:bg-blue-950/20 text-[#1e40af] dark:text-blue-300 border-x border-blue-100 dark:border-blue-900/30'
+                              : 'bg-slate-50/80 dark:bg-[#0B0F19]/60 text-slate-700 dark:text-slate-300'
                           }`}
                         >
                           {p.name}
@@ -508,11 +523,11 @@ export const SubscriptionsScreen: FC = () => {
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                     {comparisonRows.map((row, idx) => (
                       <tr
                         key={idx}
-                        className="hover:bg-slate-50/40 dark:hover:bg-slate-700/40 transition-colors divide-x divide-x-reverse divide-slate-100 dark:divide-slate-700"
+                        className="hover:bg-slate-50/40 dark:hover:bg-slate-800/40 transition-colors divide-x divide-x-reverse divide-slate-100 dark:divide-slate-800/60"
                       >
                         <td className="py-4 px-6 font-semibold text-slate-800 dark:text-slate-200">
                           {row.feature}
@@ -523,9 +538,9 @@ export const SubscriptionsScreen: FC = () => {
                           return (
                             <td
                               key={pIdx}
-                              className={`py-4 px-6 text-center font-medium ${
+                              className={`py-4 px-6 text-center font-medium font-jakarta tabular-nums ${
                                 isPop
-                                  ? 'bg-[#eff6ff]/50 dark:bg-blue-900/10 font-semibold text-[#1e40af] dark:text-blue-300 border-x border-blue-100 dark:border-blue-900/30'
+                                  ? 'bg-blue-50/20 dark:bg-blue-950/10 font-semibold text-[#1e40af] dark:text-blue-300 border-x border-blue-100 dark:border-blue-900/30'
                                   : 'text-slate-700 dark:text-slate-300'
                               }`}
                             >
@@ -533,7 +548,7 @@ export const SubscriptionsScreen: FC = () => {
                                 val ? (
                                   <Check className="w-5 h-5 text-emerald-600 mx-auto stroke-[2.5]" />
                                 ) : (
-                                  <X className="w-5 h-5 text-slate-300 mx-auto stroke-[2.5]" />
+                                  <X className="w-5 h-5 text-slate-300 dark:text-slate-600 mx-auto stroke-[2.5]" />
                                 )
                               ) : (
                                 val
@@ -550,9 +565,9 @@ export const SubscriptionsScreen: FC = () => {
           )}
 
           {/* Custom Solutions / Enterprise Banner */}
-          <div className="max-w-6xl mx-auto rounded-3xl border border-emerald-200/80 bg-gradient-to-l from-emerald-50/40 via-white to-blue-50/30 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs">
+          <div className="max-w-6xl mx-auto rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#111827] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs">
             <div className="text-right space-y-1.5 flex-1">
-              <h3 className="text-lg sm:text-xl font-bold font-cairo text-[#051838] dark:text-white">
+              <h3 className="text-lg sm:text-xl font-bold font-cairo text-[#09152B] dark:text-[#F8FAFC]">
                 هل تحتاج إلى حلول مخصصة لمؤسستك؟
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
@@ -563,7 +578,7 @@ export const SubscriptionsScreen: FC = () => {
             <button
               type="button"
               onClick={() => navigate(PATHS.CONTACT)}
-              className="bg-[#071f45] hover:bg-[#051838] text-white px-6 py-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center gap-2.5 transition-all shadow-md shadow-slate-900/10 cursor-pointer shrink-0 active:scale-98"
+              className="bg-[#09152B] hover:bg-[#15233c] text-white px-6 py-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center gap-2.5 transition-all shadow-xs cursor-pointer shrink-0 active:scale-98"
             >
               <span>تواصل معنا</span>
               <ArrowLeft className="w-4 h-4" />
@@ -575,22 +590,22 @@ export const SubscriptionsScreen: FC = () => {
       {/* Subscription Checkout Modal */}
       {selectedPlan && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 dark:border-slate-700 relative animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white dark:bg-[#111827] rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200/80 dark:border-slate-800 relative animate-in fade-in zoom-in-95 duration-200">
             {/* Close Button */}
             <button
               type="button"
               onClick={handleClosePlanModal}
-              className="absolute left-5 top-5 p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 dark:bg-slate-700 transition-colors"
+              className="absolute left-5 top-5 p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
             {isSuccess ? (
               <div className="text-center py-8 space-y-4">
-                <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-inner animate-bounce">
+                <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto shadow-inner animate-bounce">
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
-                <h3 className="text-2xl font-bold font-cairo text-[#051838] dark:text-white">
+                <h3 className="text-2xl font-bold font-cairo text-[#09152B] dark:text-[#F8FAFC]">
                   تم تفعيل الاشتراك بنجاح!
                 </h3>
                 <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -600,10 +615,10 @@ export const SubscriptionsScreen: FC = () => {
             ) : (
               <div className="space-y-6">
                 <div>
-                  <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">
+                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1 rounded-full border border-emerald-500/20">
                     تأكيد الاشتراك
                   </span>
-                  <h3 className="text-xl sm:text-2xl font-bold font-cairo text-[#051838] dark:text-white mt-2">
+                  <h3 className="text-xl sm:text-2xl font-bold font-cairo text-[#09152B] dark:text-[#F8FAFC] mt-2">
                     الاشتراك في {selectedPlan.name}
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -612,22 +627,22 @@ export const SubscriptionsScreen: FC = () => {
                 </div>
 
                 {/* Plan Summary Box */}
-                <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-700 flex items-center justify-between">
+                <div className="bg-slate-50 dark:bg-[#0B0F19]/60 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
                   <div>
                     <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block">
                       المبلغ الإجمالي
                     </span>
-                    <span className="text-2xl font-extrabold text-[#051838] dark:text-white font-cairo">
+                    <span className="text-2xl font-extrabold text-[#09152B] dark:text-[#F8FAFC] font-jakarta tabular-nums">
                       {selectedPlan.price}
                     </span>
                     {selectedPlan.period && (
-                      <span className="text-xs text-slate-500 dark:text-slate-400 mr-1">
+                      <span className="text-xs text-slate-500 dark:text-slate-400 mr-1 font-jakarta tabular-nums">
                         {selectedPlan.period}
                       </span>
                     )}
                   </div>
                   <div className="text-left">
-                    <span className="text-xs text-emerald-600 font-bold bg-white dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+                    <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold bg-white dark:bg-[#111827] px-2.5 py-1 rounded-lg border border-slate-200/80 dark:border-slate-800">
                       ضمان استرجاع 14 يوم
                     </span>
                   </div>
@@ -645,8 +660,8 @@ export const SubscriptionsScreen: FC = () => {
                         onClick={() => setPaymentMethod('mada')}
                         className={`p-3 rounded-xl border flex items-center justify-between text-xs font-bold transition-all cursor-pointer ${
                           paymentMethod === 'mada'
-                            ? 'border-[#051838] bg-[#051838]/5 text-[#051838] dark:text-white'
-                            : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-slate-300'
+                            ? 'border-emerald-500 bg-emerald-50/30 dark:bg-emerald-950/20 text-[#09152B] dark:text-[#F8FAFC]'
+                            : 'border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300'
                         }`}
                       >
                         <span>بطاقة مدى</span>
@@ -657,8 +672,8 @@ export const SubscriptionsScreen: FC = () => {
                         onClick={() => setPaymentMethod('visa')}
                         className={`p-3 rounded-xl border flex items-center justify-between text-xs font-bold transition-all cursor-pointer ${
                           paymentMethod === 'visa'
-                            ? 'border-[#051838] bg-[#051838]/5 text-[#051838] dark:text-white'
-                            : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-slate-300'
+                            ? 'border-emerald-500 bg-emerald-50/30 dark:bg-emerald-950/20 text-[#09152B] dark:text-[#F8FAFC]'
+                            : 'border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300'
                         }`}
                       >
                         <span>فيزا / ماستركارد</span>
@@ -669,8 +684,8 @@ export const SubscriptionsScreen: FC = () => {
                         onClick={() => setPaymentMethod('apple_pay')}
                         className={`p-3 rounded-xl border flex items-center justify-between text-xs font-bold transition-all cursor-pointer ${
                           paymentMethod === 'apple_pay'
-                            ? 'border-[#051838] bg-[#051838]/5 text-[#051838] dark:text-white'
-                            : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-slate-300'
+                            ? 'border-emerald-500 bg-emerald-50/30 dark:bg-emerald-950/20 text-[#09152B] dark:text-[#F8FAFC]'
+                            : 'border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300'
                         }`}
                       >
                         <span>Apple Pay</span>
@@ -681,8 +696,8 @@ export const SubscriptionsScreen: FC = () => {
                         onClick={() => setPaymentMethod('stc_pay')}
                         className={`p-3 rounded-xl border flex items-center justify-between text-xs font-bold transition-all cursor-pointer ${
                           paymentMethod === 'stc_pay'
-                            ? 'border-[#051838] bg-[#051838]/5 text-[#051838] dark:text-white'
-                            : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-slate-300'
+                            ? 'border-emerald-500 bg-emerald-50/30 dark:bg-emerald-950/20 text-[#09152B] dark:text-[#F8FAFC]'
+                            : 'border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300'
                         }`}
                       >
                         <span>STC Pay</span>
@@ -698,7 +713,7 @@ export const SubscriptionsScreen: FC = () => {
                     type="button"
                     disabled={isProcessing}
                     onClick={handleConfirmSubscription}
-                    className="w-full bg-[#051838] hover:bg-[#092c63] text-white font-bold py-3.5 rounded-xl shadow-lg transition-all duration-200 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="w-full bg-[#09152B] hover:bg-[#15233c] text-white font-bold py-3.5 rounded-xl shadow-xs transition-all duration-200 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   >
                     {isProcessing ? (
                       <span className="flex items-center gap-2">

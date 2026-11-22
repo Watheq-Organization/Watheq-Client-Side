@@ -122,43 +122,43 @@ const POS = features.map((_, i) => {
 
 const SHOWCASE_STYLES = `
 .wq-showcase {
-  --wq-foreground: #18332d;
+  --wq-foreground: #09152B;
   --wq-card: #ffffff;
-  --wq-primary: #0f8069;
+  --wq-primary: #058b42;
   --wq-primary-foreground: #ffffff;
-  --wq-muted-foreground: #647871;
-  --wq-border: #e2ebe7;
-  --wq-input: #dce7e2;
-  --wq-ring: #0f8069;
-  --wq-brand: #0f8069;
-  --wq-brand-deep: #096653;
-  --wq-surface-soft: #f0f6f3;
+  --wq-muted-foreground: #64748b;
+  --wq-border: #e2e8f0;
+  --wq-input: #cbd5e1;
+  --wq-ring: #058b42;
+  --wq-brand: #058b42;
+  --wq-brand-deep: #047738;
+  --wq-surface-soft: #f1f5f9;
   --wq-shadow-card:
     0 1px 2px rgba(15, 65, 52, 0.04),
     0 12px 32px -16px rgba(15, 65, 52, 0.16);
-  --wq-glow-ring: rgba(15, 128, 105, 0.12);
-  --wq-glow-drop: rgba(15, 128, 105, 0.35);
+  --wq-glow-ring: rgba(5, 139, 66, 0.12);
+  --wq-glow-drop: rgba(5, 139, 66, 0.35);
 
   color: var(--wq-foreground);
 }
 
 .dark .wq-showcase {
-  --wq-foreground: #e8f3ef;
-  --wq-card: #172c27;
-  --wq-primary: #36b99a;
-  --wq-primary-foreground: #092e25;
-  --wq-muted-foreground: #a1b9b0;
-  --wq-border: #30483f;
-  --wq-input: #3a554a;
-  --wq-ring: #36b99a;
-  --wq-brand: #36b99a;
-  --wq-brand-deep: #55c9a9;
-  --wq-surface-soft: #203a32;
+  --wq-foreground: #F8FAFC;
+  --wq-card: #111827;
+  --wq-primary: #058b42;
+  --wq-primary-foreground: #ffffff;
+  --wq-muted-foreground: #94a3b8;
+  --wq-border: #1e293b;
+  --wq-input: #334155;
+  --wq-ring: #058b42;
+  --wq-brand: #058b42;
+  --wq-brand-deep: #047738;
+  --wq-surface-soft: #0B0F19;
   --wq-shadow-card:
     0 1px 2px rgba(0, 0, 0, 0.25),
     0 12px 32px -16px rgba(0, 0, 0, 0.5);
-  --wq-glow-ring: rgba(54, 185, 154, 0.16);
-  --wq-glow-drop: rgba(54, 185, 154, 0.3);
+  --wq-glow-ring: rgba(5, 139, 66, 0.16);
+  --wq-glow-drop: rgba(5, 139, 66, 0.3);
 }
 
 .wq-showcase {
@@ -540,7 +540,8 @@ export const HeroOrbitalSection: React.FC = () => {
                     className="wq-shadow-card grid h-28 w-28 sm:h-32 sm:w-32 place-items-center rounded-full border border-[color:var(--wq-border)] bg-[color:var(--wq-card)]"
                     style={reducedMotion ? undefined : { animation: `wq-orbit-node-in 720ms ${EASE} both` }}
                   >
-                    <img src="/logo-hd.png" alt="وثّق Watheq" className="w-16 sm:w-20 object-contain" />
+                    <img src="/logo-hd.png" alt="وثّق Watheq" className="w-16 sm:w-20 object-contain dark:hidden" />
+                    <img src="/logo-dark-hd.png" alt="وثّق Watheq" className="w-16 sm:w-20 object-contain hidden dark:block" />
                   </div>
                 </div>
               </div>

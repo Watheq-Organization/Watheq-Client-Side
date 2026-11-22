@@ -65,59 +65,59 @@ const LETTER_RULES = LETTERS.map(
 
 const OVERVIEW_STYLES = `
 .wq-overview {
-  --wq-foreground: #18332d;
-  --wq-background: #f8fbf9;
+  --wq-foreground: #09152B;
+  --wq-background: #F5F6F8;
   --wq-card: #ffffff;
 
-  --wq-primary: #0f8069;
+  --wq-primary: #058B42;
   --wq-primary-foreground: #ffffff;
 
-  --wq-muted-foreground: #647871;
-  --wq-border: #e2ebe7;
-  --wq-ring: #0f8069;
+  --wq-muted-foreground: #64748B;
+  --wq-border: #E2E8F0;
+  --wq-ring: #058B42;
 
-  --wq-brand: #0f8069;
-  --wq-brand-deep: #096653;
-  --wq-surface-soft: #f0f6f3;
+  --wq-brand: #058B42;
+  --wq-brand-deep: #035226;
+  --wq-surface-soft: #F1F5F9;
 
   --wq-warn: #b7791f;
   --wq-warn-soft: #fff7e6;
 
   --wq-shadow-card:
-    0 1px 2px rgba(15, 65, 52, 0.04),
-    0 12px 32px -16px rgba(15, 65, 52, 0.16);
+    0 1px 2px rgba(9, 21, 43, 0.04),
+    0 12px 32px -16px rgba(9, 21, 43, 0.12);
 
   --wq-shadow-float:
-    0 30px 60px -24px rgba(15, 65, 52, 0.25);
+    0 30px 60px -24px rgba(9, 21, 43, 0.2);
 
   /* Fixed deep palette */
-  --wq-deep: #18181b;
-  --wq-deep-2: #202023;
-  --wq-deep-3: #27272a;
-  --wq-on-deep: #f4f4f5;
-  --wq-on-deep-muted: #a1a1aa;
+  --wq-deep: #09152B;
+  --wq-deep-2: #0F1D38;
+  --wq-deep-3: #18284A;
+  --wq-on-deep: #F8FAFC;
+  --wq-on-deep-muted: #94A3B8;
 
-  --wq-accent: #0f8069;
+  --wq-accent: #058B42;
   --wq-accent-warn: #e5a83b;
 
   color: var(--wq-foreground);
 }
 
 .dark .wq-overview {
-  --wq-foreground: #f4f4f5;
-  --wq-background: #18181b;
-  --wq-card: #27272A;
+  --wq-foreground: #F8FAFC;
+  --wq-background: #0B0F19;
+  --wq-card: #111827;
 
-  --wq-primary: #0f8069;
+  --wq-primary: #058B42;
   --wq-primary-foreground: #ffffff;
 
-  --wq-muted-foreground: #a1a1aa;
-  --wq-border: #333338;
-  --wq-ring: #0f8069;
+  --wq-muted-foreground: #94A3B8;
+  --wq-border: #1E293B;
+  --wq-ring: #058B42;
 
-  --wq-brand: #0f8069;
-  --wq-brand-deep: #0b6957;
-  --wq-surface-soft: #27272a;
+  --wq-brand: #058B42;
+  --wq-brand-deep: #00A859;
+  --wq-surface-soft: #1E293B;
 
   --wq-warn: #e5b454;
   --wq-warn-soft: #3a3020;

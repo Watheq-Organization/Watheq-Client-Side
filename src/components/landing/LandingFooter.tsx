@@ -9,18 +9,18 @@ import { WatheqBrandLogo } from './WatheqBrandLogo';
 
 const FOOTER_STYLES = `
 .wq-footer {
-  --wq-foreground: #18332d;
-  --wq-muted-foreground: #647871;
-  --wq-border: #e2ebe7;
-  --wq-ring: #0f8069;
+  --wq-foreground: #09152B;
+  --wq-muted-foreground: #64748B;
+  --wq-border: #E2E8F0;
+  --wq-ring: #058B42;
   color: var(--wq-foreground);
 }
 
 .dark .wq-footer {
-  --wq-foreground: #f4f4f5;
-  --wq-muted-foreground: #a1a1aa;
-  --wq-border: #333338;
-  --wq-ring: #0f8069;
+  --wq-foreground: #F8FAFC;
+  --wq-muted-foreground: #94A3B8;
+  --wq-border: #1E293B;
+  --wq-ring: #058B42;
 }
 `;
 

@@ -136,31 +136,31 @@ export const VerifyOtpScreen: FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-cairo antialiased selection:bg-[#0c2444] selection:text-white">
+    <div className="min-h-screen flex flex-col justify-between bg-[#F5F6F8] dark:bg-[#0B0F19] text-[#09152B] dark:text-[#F8FAFC] font-cairo antialiased selection:bg-emerald-100 selection:text-emerald-900">
       <Navbar />
 
       <main className="flex-grow max-w-[1400px] w-full mx-auto p-4 sm:p-6 lg:p-10 flex items-center justify-center">
-        <div className="w-full max-w-5xl bg-white dark:bg-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col lg:flex-row border border-slate-100 dark:border-slate-700">
+        <div className="w-full max-w-5xl bg-white dark:bg-[#111827] rounded-3xl shadow-xs overflow-hidden flex flex-col lg:flex-row border border-slate-200/80 dark:border-slate-800">
           
           {/* Left Side - Illustration / Branding */}
-          <div className="hidden lg:flex lg:w-1/2 bg-[#1a365d] p-12 flex-col items-center justify-center relative overflow-hidden">
+          <div className="hidden lg:flex lg:w-1/2 bg-[#09152B] p-12 flex-col items-center justify-center relative overflow-hidden">
              {/* Abstract background elements */}
              <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -mr-20 -mt-20"></div>
-             <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#008744]/10 rounded-full blur-3xl -ml-20 -mb-20"></div>
+             <div className="absolute bottom-0 left-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl -ml-20 -mb-20"></div>
              
              {/* Simplified custom illustration instead of generic image */}
              <div className="relative z-10 w-full max-w-sm aspect-video bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm shadow-2xl flex flex-col items-center justify-center gap-6">
                 <div className="text-white font-bold text-xl font-cairo text-center">
-                   التحقق من الرمز - وثّق (سطح المكتب)
+                   التحقق من الرمز - وثّق
                 </div>
-                <div className="w-24 h-40 bg-white dark:bg-slate-800 rounded-3xl border-8 border-slate-800 shadow-inner flex flex-col items-center justify-center relative">
+                <div className="w-24 h-40 bg-white dark:bg-[#111827] rounded-3xl border-8 border-slate-800 shadow-inner flex flex-col items-center justify-center relative">
                    <div className="w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center shadow-lg shadow-emerald-500/40">
                       <CheckCircle2 className="w-8 h-8 text-white" />
                    </div>
                    <div className="absolute bottom-2 w-10 h-1 bg-slate-200 rounded-full"></div>
                 </div>
-                <p className="text-white/60 text-sm text-center">
-                   عملية التحقق تمت بنجاح. بياناتكم آمنة ومشفرة.
+                <p className="text-white/70 text-sm text-center">
+                   عملية التحقق تتم بنجاح. بياناتكم آمنة ومشفرة.
                 </p>
              </div>
           </div>
@@ -170,22 +170,22 @@ export const VerifyOtpScreen: FC = () => {
             
             <div className="max-w-md w-full mx-auto">
               <div className="text-center mb-10">
-                <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0c2444] dark:text-blue-400 font-cairo tracking-tight mb-3">
+                <h1 className="text-3xl sm:text-4xl font-extrabold text-[#09152B] dark:text-[#F8FAFC] font-cairo tracking-tight mb-3">
                   التحقق من الرمز
                 </h1>
                 <p className="text-slate-500 dark:text-slate-400 text-sm sm:text-base">
                   الرجاء إدخال رمز التحقق المرسل إلى البريد الالكتروني الخاص بك
                 </p>
                 {email && (
-                   <p className="text-[#0c2444] dark:text-blue-400 font-semibold text-sm mt-2 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-lg inline-block mx-auto border border-slate-100 dark:border-slate-700">
+                   <p className="text-[#09152B] dark:text-[#F8FAFC] font-semibold text-sm mt-2 bg-[#F8FAFC] dark:bg-[#0B0F19]/60 p-2 rounded-lg inline-block mx-auto border border-slate-200 dark:border-slate-800 font-jakarta tabular-nums">
                       {email}
                    </p>
                 )}
               </div>
 
               {isSuccess && (
-                <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-3 shadow-sm animate-fade-in">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
+                <div className="mb-6 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/50 text-emerald-800 dark:text-emerald-300 flex items-center gap-3 shadow-xs animate-fade-in">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                   <span className="font-medium text-sm">
                     تم التحقق بنجاح! جاري تحويلك إلى صفحة تسجيل الدخول...
                   </span>
@@ -193,15 +193,15 @@ export const VerifyOtpScreen: FC = () => {
               )}
 
               {resendNotice && (
-                <div className="mb-6 p-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 flex items-center gap-3 shadow-sm animate-fade-in">
-                  <CheckCircle2 className="w-5 h-5 text-blue-600 flex-shrink-0" />
+                <div className="mb-6 p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/50 text-blue-800 dark:text-blue-300 flex items-center gap-3 shadow-xs animate-fade-in">
+                  <CheckCircle2 className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
                   <span className="font-medium text-sm">{resendNotice}</span>
                 </div>
               )}
 
               {errorMessage && (
-                <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 flex items-center gap-3 shadow-sm animate-fade-in">
-                  <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
+                <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-red-800 dark:text-red-300 flex items-center gap-3 shadow-xs animate-fade-in">
+                  <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" />
                   <span className="font-medium text-sm">{errorMessage}</span>
                 </div>
               )}
@@ -221,7 +221,7 @@ export const VerifyOtpScreen: FC = () => {
                       onChange={(e) => handleChange(index, e.target.value)}
                       onKeyDown={(e) => handleKeyDown(index, e)}
                       onPaste={handlePaste}
-                      className="w-10 h-12 sm:w-12 sm:h-14 md:w-16 md:h-16 text-center text-xl sm:text-2xl font-bold text-[#0c2444] dark:text-blue-400 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-[#0c2444] dark:border-blue-400 focus:ring-4 focus:ring-[#0c2444]/10 transition-all outline-none"
+                      className="w-10 h-12 sm:w-12 sm:h-14 md:w-16 md:h-16 text-center text-xl sm:text-2xl font-bold text-[#09152B] dark:text-[#F8FAFC] bg-[#F8FAFC] dark:bg-[#0B0F19]/60 border-2 border-slate-200 dark:border-slate-800 rounded-xl focus:border-emerald-500 dark:focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all outline-none font-jakarta tabular-nums"
                     />
                   ))}
                 </div>
@@ -231,7 +231,7 @@ export const VerifyOtpScreen: FC = () => {
                   {timeLeft > 0 ? (
                     <div className="text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5 flex-row-reverse">
                       <span>إعادة الإرسال بعد</span>
-                      <span className="text-[#0c2444] dark:text-blue-400 font-bold tracking-widest font-sans" dir="ltr">
+                      <span className="text-[#09152B] dark:text-[#F8FAFC] font-bold tracking-widest font-jakarta tabular-nums" dir="ltr">
                         {formatTime(timeLeft)}
                       </span>
                     </div>
@@ -240,7 +240,7 @@ export const VerifyOtpScreen: FC = () => {
                       type="button"
                       onClick={handleResend}
                       disabled={isResending}
-                      className="text-[#008744] hover:text-[#006834] font-bold hover:underline transition-colors disabled:opacity-50"
+                      className="text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 font-bold hover:underline transition-colors disabled:opacity-50 cursor-pointer"
                     >
                       {isResending ? 'جاري إعادة الإرسال...' : 'إعادة إرسال الرمز'}
                     </button>
@@ -248,7 +248,7 @@ export const VerifyOtpScreen: FC = () => {
                 </div>
 
                 {/* Submit Button */}
-                <LoadingButton isLoading={isSubmitting} loadingLabel="جاري التحقق..." className="h-14 text-lg">
+                <LoadingButton isLoading={isSubmitting} loadingLabel="جاري التحقق..." className="h-14 text-lg bg-[#058b42] hover:bg-[#047738] shadow-xs cursor-pointer">
                   <CheckCircle2 className="w-5 h-5 ml-2" />
                   <span>تأكيد</span>
                 </LoadingButton>

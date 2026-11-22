@@ -627,7 +627,7 @@ export const PosCashierScreen: FC = () => {
           <div className="flex items-center gap-2.5 shrink-0">
             <div className="w-8 h-8 rounded-lg bg-[#09152B] dark:bg-slate-800 border border-slate-200/20 p-1 flex items-center justify-center shrink-0">
               <img
-                src="/logo-hd.png"
+                src="/logo-dark-hd.png"
                 alt="وثّق"
                 className="w-full h-full object-contain"
               />

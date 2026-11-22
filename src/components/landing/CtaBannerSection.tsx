@@ -10,13 +10,13 @@ import { PATHS } from '../../routes/paths';
 
 const CTA_STYLES = `
 .wq-cta {
-  --wq-foreground: #18332d;
-  --wq-background: #f8fbf9;
+  --wq-foreground: #09152B;
+  --wq-background: #F5F6F8;
   --wq-card: #ffffff;
-  --wq-muted-foreground: #647871;
-  --wq-border: #e2ebe7;
-  --wq-brand: #0f8069;
-  --wq-surface-soft: #f0f6f3;
+  --wq-muted-foreground: #64748B;
+  --wq-border: #E2E8F0;
+  --wq-brand: #058B42;
+  --wq-surface-soft: #F1F5F9;
   --wq-warn: #b7791f;
 
   /* Fixed green palette (banner, identical in light and dark) */
@@ -29,13 +29,13 @@ const CTA_STYLES = `
 }
 
 .dark .wq-cta {
-  --wq-foreground: #f4f4f5;
-  --wq-background: #18181b;
-  --wq-card: #202023;
-  --wq-muted-foreground: #a1a1aa;
-  --wq-border: #333338;
-  --wq-brand: #0f8069;
-  --wq-surface-soft: #27272a;
+  --wq-foreground: #F8FAFC;
+  --wq-background: #0B0F19;
+  --wq-card: #111827;
+  --wq-muted-foreground: #94A3B8;
+  --wq-border: #1E293B;
+  --wq-brand: #058B42;
+  --wq-surface-soft: #1E293B;
   --wq-warn: #e5b454;
 }
 
@@ -45,7 +45,7 @@ const CTA_STYLES = `
 }
 
 .wq-cta-deep-gradient {
-  background: #0f8069;
+  background: linear-gradient(135deg, #058B42 0%, #035226 100%);
 }
 
 @keyframes wq-cta-up {

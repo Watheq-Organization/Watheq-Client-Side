@@ -12,20 +12,20 @@ import { PATHS } from '../../routes/paths';
 
 const NAV_STYLES = `
 .wq-nav {
-  --wq-foreground: #18332d;
-  --wq-background: #f8fbf9;
+  --wq-foreground: #09152B;
+  --wq-background: #F5F6F8;
   --wq-card: #ffffff;
 
-  --wq-primary: #0f8069;
+  --wq-primary: #058b42;
   --wq-primary-foreground: #ffffff;
 
-  --wq-muted-foreground: #647871;
-  --wq-border: #e2ebe7;
-  --wq-input: #dce7e2;
+  --wq-muted-foreground: #64748b;
+  --wq-border: #e2e8f0;
+  --wq-input: #cbd5e1;
 
-  --wq-ring: #0f8069;
-  --wq-brand: #0f8069;
-  --wq-brand-deep: #096653;
+  --wq-ring: #058b42;
+  --wq-brand: #058b42;
+  --wq-brand-deep: #047738;
 
   --wq-shadow-card:
     0 1px 2px rgba(15, 65, 52, 0.04),
@@ -35,20 +35,20 @@ const NAV_STYLES = `
 }
 
 .dark .wq-nav {
-  --wq-foreground: #f4f4f5;
-  --wq-background: #18181b;
-  --wq-card: #202023;
+  --wq-foreground: #F8FAFC;
+  --wq-background: #0B0F19;
+  --wq-card: #111827;
 
-  --wq-primary: #0f8069;
+  --wq-primary: #058b42;
   --wq-primary-foreground: #ffffff;
 
-  --wq-muted-foreground: #a1a1aa;
-  --wq-border: #333338;
-  --wq-input: #3f3f46;
+  --wq-muted-foreground: #94a3b8;
+  --wq-border: #1e293b;
+  --wq-input: #334155;
 
-  --wq-ring: #0f8069;
-  --wq-brand: #0f8069;
-  --wq-brand-deep: #0b6957;
+  --wq-ring: #058b42;
+  --wq-brand: #058b42;
+  --wq-brand-deep: #047738;
 
   --wq-shadow-card:
     0 1px 2px rgba(0, 0, 0, 0.3),

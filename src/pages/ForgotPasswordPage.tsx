@@ -42,14 +42,14 @@ export const ForgotPasswordPage: FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-cairo antialiased selection:bg-[#0c2444] selection:text-white">
+    <div className="min-h-screen flex flex-col justify-between bg-[#F5F6F8] dark:bg-[#0B0F19] text-[#09152B] dark:text-[#F8FAFC] font-cairo antialiased selection:bg-emerald-100 selection:text-emerald-900">
       <Navbar />
 
       <main className="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-10 py-8 lg:py-14 flex items-center justify-center">
-        <div className="w-full max-w-5xl bg-white dark:bg-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col lg:flex-row border border-slate-100 dark:border-slate-700 min-h-[580px]">
+        <div className="w-full max-w-5xl bg-white dark:bg-[#111827] rounded-3xl shadow-xs overflow-hidden flex flex-col lg:flex-row border border-slate-200/80 dark:border-slate-800 min-h-[580px]">
           
           {/* Left Side: Security Illustration & Branding */}
-          <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#0c2444] via-[#123663] to-[#0a1b32] p-10 flex-col justify-between relative overflow-hidden text-white">
+          <div className="hidden lg:flex lg:w-1/2 bg-[#09152B] p-10 flex-col justify-between relative overflow-hidden text-white">
             {/* Background Glows */}
             <div className="absolute top-0 right-0 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute bottom-0 left-0 w-80 h-80 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
@@ -66,17 +66,17 @@ export const ForgotPasswordPage: FC = () => {
               <div className="relative w-48 h-48 flex items-center justify-center">
                 {/* Outer animated pulses */}
                 <div className="absolute inset-0 rounded-3xl bg-gradient-to-tr from-emerald-500/20 to-blue-500/30 blur-xl transform rotate-6 scale-95" />
-                <div className="absolute inset-2 rounded-2xl bg-[#091a30]/80 border border-emerald-500/30 backdrop-blur-md shadow-2xl flex items-center justify-center">
+                <div className="absolute inset-2 rounded-2xl bg-[#09152B]/90 border border-emerald-500/30 backdrop-blur-md shadow-2xl flex items-center justify-center">
                   <div className="relative flex flex-col items-center">
                     <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 p-0.5 shadow-lg shadow-emerald-500/40 flex items-center justify-center">
-                      <div className="w-full h-full bg-[#0c2444] rounded-[14px] flex items-center justify-center">
+                      <div className="w-full h-full bg-[#09152B] rounded-[14px] flex items-center justify-center">
                         <ShieldCheck className="w-11 h-11 text-emerald-400" />
                       </div>
                     </div>
                     {/* Glowing Accent Dots */}
                     <div className="mt-3 flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                      <span className="text-[11px] font-medium text-emerald-200/90">تشفير عالي الأمان 256-bit</span>
+                      <span className="text-[11px] font-medium text-emerald-200/90 font-jakarta tabular-nums">تشفير عالي الأمان 256-bit</span>
                     </div>
                   </div>
                 </div>
@@ -118,7 +118,7 @@ export const ForgotPasswordPage: FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate(PATHS.LOGIN)}
-                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-[#0c2444] dark:text-blue-400 transition-colors group"
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors group cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4 transform group-hover:-translate-x-0.5 transition-transform" />
                   <span>العودة لتسجيل الدخول</span>
@@ -127,7 +127,7 @@ export const ForgotPasswordPage: FC = () => {
 
               {/* Header Title */}
               <div className="text-right mb-8">
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0c2444] dark:text-blue-400 font-cairo tracking-tight mb-2">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#09152B] dark:text-[#F8FAFC] font-cairo tracking-tight mb-2">
                   استعادة كلمة المرور
                 </h1>
                 <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm leading-relaxed">
@@ -137,8 +137,8 @@ export const ForgotPasswordPage: FC = () => {
 
               {/* Status Alerts */}
               {isSuccess && (
-                <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-3 shadow-sm animate-fade-in">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
+                <div className="mb-6 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/50 text-emerald-800 dark:text-emerald-300 flex items-center gap-3 shadow-xs animate-fade-in">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                   <span className="font-medium text-sm">
                     تم إرسال رمز التحقق بنجاح! جاري تحويلك...
                   </span>
@@ -146,8 +146,8 @@ export const ForgotPasswordPage: FC = () => {
               )}
 
               {errorMessage && (
-                <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 flex items-center gap-3 shadow-sm animate-fade-in">
-                  <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
+                <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-red-800 dark:text-red-300 flex items-center gap-3 shadow-xs animate-fade-in">
+                  <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" />
                   <span className="font-medium text-sm">{errorMessage}</span>
                 </div>
               )}
@@ -169,7 +169,7 @@ export const ForgotPasswordPage: FC = () => {
                   <LoadingButton
                     isLoading={isSubmitting}
                     loadingLabel="جاري إرسال الرمز..."
-                    className="bg-[#0c2444] hover:bg-[#123663] shadow-md shadow-[#0c2444]/20 text-white font-bold h-12"
+                    className="bg-[#058b42] hover:bg-[#047738] shadow-xs text-white font-bold h-12 cursor-pointer"
                   >
                     <ArrowLeft className="w-5 h-5" />
                     <span>إرسال رمز التحقق</span>
@@ -178,11 +178,15 @@ export const ForgotPasswordPage: FC = () => {
               </form>
 
               {/* Help tip */}
-              <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-700 text-center text-xs text-slate-400">
+              <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-400">
                 <span>تواجه صعوبة في الاستعادة؟ </span>
-                <a href="#help" className="text-emerald-700 font-semibold hover:underline">
+                <button
+                  type="button"
+                  onClick={() => navigate(PATHS.CONTACT)}
+                  className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline cursor-pointer"
+                >
                   تواصل مع الدعم الفني
-                </a>
+                </button>
               </div>
 
             </div>

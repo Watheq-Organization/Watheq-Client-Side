@@ -110,7 +110,7 @@ export const Sidebar: FC<SidebarProps> = ({
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-lg bg-white/[0.06] border border-white/[0.08] p-1.5 flex items-center justify-center shrink-0">
               <img
-                src="/logo-hd.png"
+                src="/logo-dark-hd.png"
                 alt="وثّق"
                 className="w-full h-full object-contain"
               />

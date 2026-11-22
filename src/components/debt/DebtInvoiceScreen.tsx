@@ -101,21 +101,39 @@ export const DebtInvoiceScreen: FC = () => {
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState<boolean>(false);
   const [serverInvoice, setServerInvoice] = useState<DebtInvoiceDto | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [customerRegistrationDate, setCustomerRegistrationDate] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(Boolean(id));
+  const [refreshCounter, setRefreshCounter] = useState<number>(0);
+  const [asyncRegistrationDate, setAsyncRegistrationDate] = useState<string | null>(null);
 
   // Extract navigation state if passed
   const navState = (location.state as { debt?: DebtInvoiceState } | null)?.debt;
 
-  const fetchLiveInvoice = () => {
+  // Derive direct registration date if available from server invoice or navigation state
+  const directRegistrationDate = useMemo(() => {
+    const directDate =
+      serverInvoice?.customerRegistrationDate ??
+      serverInvoice?.fileOpenDate ??
+      navState?.customerRegistrationDate ??
+      navState?.fileOpenDate;
+    return directDate ? formatApiDate(directDate) : null;
+  }, [
+    serverInvoice?.customerRegistrationDate,
+    serverInvoice?.fileOpenDate,
+    navState?.customerRegistrationDate,
+    navState?.fileOpenDate,
+  ]);
+
+  const customerRegistrationDate = directRegistrationDate ?? asyncRegistrationDate;
+
+  useEffect(() => {
     if (!id) return;
     const cleanId = String(id).trim();
     if (!cleanId) return;
 
-    setIsLoading(true);
+    let isMounted = true;
     getInvoiceByDebtId(cleanId)
       .then((data) => {
-        if (data) {
+        if (isMounted && data) {
           setServerInvoice(data);
         }
       })
@@ -123,29 +141,21 @@ export const DebtInvoiceScreen: FC = () => {
         console.warn('[DebtInvoiceScreen] getInvoiceByDebtId error:', err);
       })
       .finally(() => {
-        setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+        }
       });
-  };
 
-  useEffect(() => {
-    fetchLiveInvoice();
-  }, [id]);
+    return () => {
+      isMounted = false;
+    };
+  }, [id, refreshCounter]);
 
-  // Resolve customer's real registration date from backend
+  // Resolve customer's real registration date from backend if not directly available
   useEffect(() => {
+    if (directRegistrationDate) return;
+
     let isMounted = true;
-
-    const directDate =
-      serverInvoice?.customerRegistrationDate ??
-      serverInvoice?.fileOpenDate ??
-      navState?.customerRegistrationDate ??
-      navState?.fileOpenDate;
-
-    if (directDate) {
-      setCustomerRegistrationDate(formatApiDate(directDate));
-      return;
-    }
-
     const targetCustomerId = serverInvoice?.customerId ?? navState?.customerId;
     const targetCustomerName = serverInvoice?.customerName ?? navState?.customerName;
     const targetCustomerPhone = serverInvoice?.customerPhone ?? navState?.customerPhone;
@@ -155,7 +165,7 @@ export const DebtInvoiceScreen: FC = () => {
         if (targetCustomerId) {
           const profile = await getCustomerProfile(String(targetCustomerId));
           if (isMounted && profile?.createdAt) {
-            setCustomerRegistrationDate(formatApiDate(profile.createdAt));
+            setAsyncRegistrationDate(formatApiDate(profile.createdAt));
             return;
           }
         }
@@ -169,7 +179,7 @@ export const DebtInvoiceScreen: FC = () => {
             return false;
           });
           if (isMounted && matched?.createdAt) {
-            setCustomerRegistrationDate(formatApiDate(matched.createdAt));
+            setAsyncRegistrationDate(formatApiDate(matched.createdAt));
             return;
           }
         }
@@ -186,16 +196,13 @@ export const DebtInvoiceScreen: FC = () => {
       isMounted = false;
     };
   }, [
+    directRegistrationDate,
     serverInvoice?.customerId,
     serverInvoice?.customerName,
     serverInvoice?.customerPhone,
-    serverInvoice?.customerRegistrationDate,
-    serverInvoice?.fileOpenDate,
     navState?.customerId,
     navState?.customerName,
     navState?.customerPhone,
-    navState?.customerRegistrationDate,
-    navState?.fileOpenDate,
   ]);
 
   // Invoice Data matching Image 3 with fallback/dynamic support
@@ -451,7 +458,10 @@ export const DebtInvoiceScreen: FC = () => {
               {/* Refresh Live Invoice Button */}
               <button
                 type="button"
-                onClick={fetchLiveInvoice}
+                onClick={() => {
+                  setIsLoading(true);
+                  setRefreshCounter((c) => c + 1);
+                }}
                 disabled={isLoading}
                 className="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 rounded-xl text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
                 title="تحديث الفاتورة من الخادم"

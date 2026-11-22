@@ -11,48 +11,48 @@ import { PATHS } from '../../routes/paths';
 
 const PRICING_STYLES = `
 .wq-pricing {
-  --wq-foreground: #18332d;
-  --wq-background: #f8fbf9;
+  --wq-foreground: #09152B;
+  --wq-background: #F5F6F8;
   --wq-card: #ffffff;
 
-  --wq-primary: #0f8069;
+  --wq-primary: #058B42;
   --wq-primary-foreground: #ffffff;
 
-  --wq-muted: #f0f6f3;
-  --wq-muted-foreground: #647871;
+  --wq-muted: #F1F5F9;
+  --wq-muted-foreground: #64748B;
 
-  --wq-border: #e2ebe7;
-  --wq-input: #dce7e2;
+  --wq-border: #E2E8F0;
+  --wq-input: #E2E8F0;
 
-  --wq-brand: #0f8069;
-  --wq-surface-soft: #f0f6f3;
+  --wq-brand: #058B42;
+  --wq-surface-soft: #F1F5F9;
 
-  --wq-shadow-float: 0 30px 60px -24px rgba(15, 65, 52, 0.25);
+  --wq-shadow-float: 0 30px 60px -24px rgba(9, 21, 43, 0.2);
 
   /* Fixed deep palette (featured plan, identical in light and dark) */
-  --wq-on-deep: #f4f4f5;
-  --wq-on-deep-muted: #a1a1aa;
-  --wq-on-brand: #0f8069;
+  --wq-on-deep: #F8FAFC;
+  --wq-on-deep-muted: #94A3B8;
+  --wq-on-brand: #058B42;
 
   color: var(--wq-foreground);
 }
 
 .dark .wq-pricing {
-  --wq-foreground: #f4f4f5;
-  --wq-background: #18181b;
-  --wq-card: #202023;
+  --wq-foreground: #F8FAFC;
+  --wq-background: #0B0F19;
+  --wq-card: #111827;
 
-  --wq-primary: #0f8069;
+  --wq-primary: #058B42;
   --wq-primary-foreground: #ffffff;
 
-  --wq-muted: #27272a;
-  --wq-muted-foreground: #a1a1aa;
+  --wq-muted: #1E293B;
+  --wq-muted-foreground: #94A3B8;
 
-  --wq-border: #333338;
-  --wq-input: #3f3f46;
+  --wq-border: #1E293B;
+  --wq-input: #1E293B;
 
-  --wq-brand: #0f8069;
-  --wq-surface-soft: #27272a;
+  --wq-brand: #058B42;
+  --wq-surface-soft: #1E293B;
 
   --wq-shadow-float: 0 30px 60px -24px rgba(0, 0, 0, 0.7);
 }
@@ -63,7 +63,7 @@ const PRICING_STYLES = `
 }
 
 .wq-pricing-deep-gradient {
-  background: #0f8069;
+  background: linear-gradient(135deg, #058B42 0%, #035226 100%);
 }
 
 @keyframes wq-pr-up {
