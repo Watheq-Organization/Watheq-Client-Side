@@ -25,6 +25,7 @@ import { Header } from '../dashboard/Header';
 import { OverdueDebtsReportView } from './OverdueDebtsReportView';
 import { OutstandingDebtsReportView } from './OutstandingDebtsReportView';
 import { getDashboardSummary } from '../../services/dashboardService';
+import type { DashboardCurrencySummaryDto } from '../../types/dashboard';
 import {
   getCollectionsReport,
   exportCollectionsReportCsv,
@@ -89,6 +90,7 @@ export const ReportsScreen: FC = () => {
     debts: 0,
     activeCustomers: 0,
   });
+  const [summaryByCurrency, setSummaryByCurrency] = useState<DashboardCurrencySummaryDto[]>([]);
 
   const showToast = (message: string) => {
     setToastMessage(message);
@@ -107,6 +109,9 @@ export const ReportsScreen: FC = () => {
             debts: typeof data.remainingAmount === 'number' ? data.remainingAmount : 0,
             activeCustomers: typeof data.customersCount === 'number' ? data.customersCount : 0,
           });
+          if (Array.isArray(data.summaryByCurrency)) {
+            setSummaryByCurrency(data.summaryByCurrency);
+          }
         }
       })
       .catch(() => {
@@ -122,6 +127,7 @@ export const ReportsScreen: FC = () => {
   };
 
   // Fetch collections report from https://whateq.runasp.net/api/reports/collections
+  // Fetch up to 500 records so currency summaries, chart, and filters cover all records accurately
   useEffect(() => {
     let isMounted = true;
     let startStr = fromDate;
@@ -145,8 +151,8 @@ export const ReportsScreen: FC = () => {
     const params = {
       fromDate: startStr ? `${startStr}T00:00:00Z` : undefined,
       toDate: endStr ? `${endStr}T23:59:59Z` : undefined,
-      pageNumber,
-      pageSize,
+      pageNumber: 1,
+      pageSize: 500,
     };
 
     getCollectionsReport(params)
@@ -171,7 +177,7 @@ export const ReportsScreen: FC = () => {
           totalCollected: 0,
           totalRecords: 0,
           pageNumber: 1,
-          pageSize: 20,
+          pageSize: 500,
           items: [],
         });
         setIsLoading(false);
@@ -180,7 +186,7 @@ export const ReportsScreen: FC = () => {
     return () => {
       isMounted = false;
     };
-  }, [timeRange, fromDate, toDate, pageNumber, pageSize, refreshCounter]);
+  }, [timeRange, fromDate, toDate, refreshCounter]);
 
   // Client-side filtering by query & method
   const filteredCollections = useMemo(() => {
@@ -208,6 +214,13 @@ export const ReportsScreen: FC = () => {
     return list;
   }, [reportData, searchQuery, methodFilter, selectedCurrency]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredCollections.length / pageSize));
+  const safePageNumber = Math.min(pageNumber, totalPages);
+  const paginatedCollections = useMemo(() => {
+    const startIdx = (safePageNumber - 1) * pageSize;
+    return filteredCollections.slice(startIdx, startIdx + pageSize);
+  }, [filteredCollections, safePageNumber, pageSize]);
+
   // Group collections by currency - never sum different currencies together
   const collectionsByCurrency = useMemo(() => {
     return groupTotalsByCurrency(
@@ -217,6 +230,41 @@ export const ReportsScreen: FC = () => {
       }))
     );
   }, [filteredCollections]);
+
+  const isUnfilteredAllTime =
+    timeRange === 'all' &&
+    !fromDate &&
+    !toDate &&
+    !searchQuery.trim() &&
+    methodFilter === 'all';
+
+  // Authoritative per-currency collections: use Dashboard summary when unfiltered all-time
+  // so it matches the Dashboard 100%, or sum all matching filtered records otherwise.
+  const effectiveCollectionsByCurrency = useMemo(() => {
+    if (isUnfilteredAllTime && summaryByCurrency.length > 0) {
+      const map: Record<CurrencyCode, number> = { ILS: 0, USD: 0, EUR: 0, GBP: 0, JOD: 0 };
+      summaryByCurrency.forEach((entry) => {
+        const code = normalizeCurrencyCode(entry.currencyCode || entry.currencyId);
+        map[code] = (map[code] || 0) + (Number(entry.collectedAmount) || 0);
+      });
+      return map;
+    }
+    const map: Record<CurrencyCode, number> = { ILS: 0, USD: 0, EUR: 0, GBP: 0, JOD: 0 };
+    ALL_CURRENCY_CODES.forEach((c) => {
+      map[c] = collectionsByCurrency[c].total;
+    });
+    return map;
+  }, [isUnfilteredAllTime, summaryByCurrency, collectionsByCurrency]);
+
+  // Authoritative per-currency outstanding debts (never sum mixed currencies into one number)
+  const outstandingDebtsByCurrency = useMemo(() => {
+    const map: Record<CurrencyCode, number> = { ILS: 0, USD: 0, EUR: 0, GBP: 0, JOD: 0 };
+    summaryByCurrency.forEach((entry) => {
+      const code = normalizeCurrencyCode(entry.currencyCode || entry.currencyId);
+      map[code] = (map[code] || 0) + (Number(entry.remainingAmount) || 0);
+    });
+    return map;
+  }, [summaryByCurrency]);
 
   // Dynamic Chart generation from REAL collections data (no hardcoded fake bars)
   const chartPoints = useMemo(() => {
@@ -437,75 +485,139 @@ export const ReportsScreen: FC = () => {
           {/* Metric / Stat Cards (3 Top Cards - Pure Live Data) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {/* Card 1: إجمالي التحصيلات */}
-            <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs p-6 flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
-              <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/60 dark:border-emerald-800/40">
-                  <Banknote className="w-6 h-6" />
+            <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs p-5 sm:p-6 flex flex-col justify-between hover:border-emerald-500/30 dark:hover:border-emerald-500/30 transition-colors">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/60 dark:border-emerald-800/50 shrink-0">
+                    <Banknote className="w-5 h-5" />
+                  </div>
+                  <span className="text-slate-600 dark:text-slate-300 text-sm font-bold">إجمالي التحصيلات</span>
                 </div>
-                <span className="text-slate-500 dark:text-slate-400 text-sm font-medium">إجمالي التحصيلات</span>
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
+                  {isUnfilteredAllTime ? 'كافة الفترات' : 'حسب الفلتر'}
+                </span>
               </div>
 
-              <div className="mt-5 text-right">
-                <div className="flex flex-col gap-1.5 justify-start">
-                  {selectedCurrency !== 'all' ? (
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-3xl font-black font-jakarta tabular-nums text-emerald-600 dark:text-emerald-400 tracking-tight">
-                        {collectionsByCurrency[selectedCurrency].total.toLocaleString('en-US')}
-                      </span>
-                      <span className="text-sm font-semibold text-slate-500 dark:text-slate-400 font-cairo">
-                        {SUPPORTED_CURRENCIES[selectedCurrency].symbol} ({SUPPORTED_CURRENCIES[selectedCurrency].labelAr})
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap items-center gap-2">
-                      {ALL_CURRENCY_CODES.map((curr) => {
-                        const total = collectionsByCurrency[curr].total;
-                        return (
-                          <div
-                            key={curr}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-bold border flex items-center gap-1.5 ${
-                              total > 0
-                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
-                                : 'bg-slate-50 text-slate-400 border-slate-200 dark:bg-slate-800 dark:text-slate-500 dark:border-slate-700'
-                            }`}
-                          >
-                            <span>{SUPPORTED_CURRENCIES[curr].labelAr}:</span>
-                            <span className="font-jakarta tabular-nums">{total.toLocaleString('en-US')} {SUPPORTED_CURRENCIES[curr].symbol}</span>
-                          </div>
-                        );
+              <div className="mt-4 text-right">
+                {selectedCurrency !== 'all' ? (
+                  <div className="flex items-baseline gap-2 py-2" dir="ltr">
+                    <span className="text-3xl font-black font-jakarta tabular-nums text-emerald-600 dark:text-emerald-400 tracking-tight">
+                      {effectiveCollectionsByCurrency[selectedCurrency].toLocaleString('en-US', {
+                        maximumFractionDigits: 2,
                       })}
-                    </div>
-                  )}
-                </div>
-                <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-600 font-medium">
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  <span>
-                    مبالغ مسددة مؤكدة مفصولة بالعملة
-                  </span>
+                    </span>
+                    <span className="text-sm font-bold text-slate-500 dark:text-slate-400 font-cairo">
+                      {SUPPORTED_CURRENCIES[selectedCurrency].symbol} ({SUPPORTED_CURRENCIES[selectedCurrency].labelAr})
+                    </span>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    {(() => {
+                      const activeCodes = ALL_CURRENCY_CODES.filter(
+                        (c) => effectiveCollectionsByCurrency[c] > 0
+                      );
+                      const displayCodes: CurrencyCode[] =
+                        activeCodes.length > 0 ? activeCodes : ['ILS'];
+
+                      return displayCodes.map((curr) => (
+                        <div
+                          key={curr}
+                          className="flex items-baseline justify-between py-2 first:pt-0 last:pb-0"
+                        >
+                          <span className="text-xs sm:text-[13px] font-semibold text-slate-600 dark:text-slate-400">
+                            {SUPPORTED_CURRENCIES[curr].labelAr}
+                          </span>
+                          <div className="inline-flex items-baseline gap-1 font-jakarta tabular-nums" dir="ltr">
+                            <span className="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                              {effectiveCollectionsByCurrency[curr].toLocaleString('en-US', {
+                                maximumFractionDigits: 2,
+                              })}
+                            </span>
+                            <span className="text-xs font-bold text-emerald-600/80 dark:text-emerald-400/80">
+                              {SUPPORTED_CURRENCIES[curr].symbol}
+                            </span>
+                          </div>
+                        </div>
+                      ));
+                    })()}
+                  </div>
+                )}
+
+                <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/70 flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                  <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+                  <span>مبالغ مسددة مؤكدة مفصولة بالعملة</span>
                 </div>
               </div>
             </div>
 
             {/* Card 2: الديون القائمة */}
-            <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs p-6 flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
-              <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-xl bg-blue-50/60 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-200/60 dark:border-blue-800/40">
-                  <CreditCard className="w-6 h-6" />
+            <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs p-5 sm:p-6 flex flex-col justify-between hover:border-blue-500/30 dark:hover:border-blue-500/30 transition-colors">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-200/60 dark:border-blue-800/50 shrink-0">
+                    <CreditCard className="w-5 h-5" />
+                  </div>
+                  <span className="text-slate-600 dark:text-slate-300 text-sm font-bold">الديون القائمة</span>
                 </div>
-                <span className="text-slate-500 dark:text-slate-400 text-sm font-medium">الديون القائمة</span>
               </div>
 
-              <div className="mt-5 text-right">
-                <div className="flex items-baseline gap-1.5 justify-start">
-                  <span className="text-3xl font-black font-jakarta tabular-nums text-[#09152B] dark:text-[#F8FAFC] tracking-tight">
-                    {stats.debts.toLocaleString('en-US')}
-                  </span>
-                  <span className="text-sm font-semibold text-slate-500 dark:text-slate-400 font-cairo">شيكل</span>
-                </div>
-                <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium">
-                  <CreditCard className="w-3.5 h-3.5 text-blue-600" />
+              <div className="mt-4 text-right">
+                {selectedCurrency !== 'all' ? (
+                  <div className="flex items-baseline gap-2 py-2" dir="ltr">
+                    <span className="text-3xl font-black font-jakarta tabular-nums text-[#09152B] dark:text-[#F8FAFC] tracking-tight">
+                      {(summaryByCurrency.length > 0
+                        ? outstandingDebtsByCurrency[selectedCurrency]
+                        : stats.debts
+                      ).toLocaleString('en-US', { maximumFractionDigits: 2 })}
+                    </span>
+                    <span className="text-sm font-bold text-slate-500 dark:text-slate-400 font-cairo">
+                      {SUPPORTED_CURRENCIES[selectedCurrency].symbol} ({SUPPORTED_CURRENCIES[selectedCurrency].labelAr})
+                    </span>
+                  </div>
+                ) : summaryByCurrency.length > 0 ? (
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    {(() => {
+                      const activeCodes = ALL_CURRENCY_CODES.filter(
+                        (c) => outstandingDebtsByCurrency[c] > 0
+                      );
+                      const displayCodes: CurrencyCode[] =
+                        activeCodes.length > 0 ? activeCodes : ['ILS'];
+
+                      return displayCodes.map((curr) => (
+                        <div
+                          key={curr}
+                          className="flex items-baseline justify-between py-2 first:pt-0 last:pb-0"
+                        >
+                          <span className="text-xs sm:text-[13px] font-semibold text-slate-600 dark:text-slate-400">
+                            {SUPPORTED_CURRENCIES[curr].labelAr}
+                          </span>
+                          <div className="inline-flex items-baseline gap-1 font-jakarta tabular-nums" dir="ltr">
+                            <span className="text-lg sm:text-xl font-extrabold text-[#09152B] dark:text-[#F8FAFC]">
+                              {outstandingDebtsByCurrency[curr].toLocaleString('en-US', {
+                                maximumFractionDigits: 2,
+                              })}
+                            </span>
+                            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                              {SUPPORTED_CURRENCIES[curr].symbol}
+                            </span>
+                          </div>
+                        </div>
+                      ));
+                    })()}
+                  </div>
+                ) : (
+                  <div className="flex items-baseline gap-1.5 justify-start py-2">
+                    <span className="text-3xl font-black font-jakarta tabular-nums text-[#09152B] dark:text-[#F8FAFC] tracking-tight">
+                      {stats.debts.toLocaleString('en-US')}
+                    </span>
+                    <span className="text-sm font-semibold text-slate-500 dark:text-slate-400 font-cairo">شيكل</span>
+                  </div>
+                )}
+
+                <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/70 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium">
+                  <CreditCard className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
                   <span>
-                    {stats.debts > 0 ? 'مستحقات مسجلة في النظام' : 'لا توجد ديون مسجلة بعد'}
+                    {stats.debts > 0 ? 'مستحقات قائمة مفصولة بالعملة' : 'لا توجد ديون مسجلة بعد'}
                   </span>
                 </div>
               </div>
@@ -841,7 +953,7 @@ export const ReportsScreen: FC = () => {
                       </td>
                     </tr>
                   ) : (
-                    filteredCollections.map((item) => (
+                    paginatedCollections.map((item) => (
                       <tr
                         key={item.id}
                         className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors group"
@@ -858,7 +970,9 @@ export const ReportsScreen: FC = () => {
 
                         {/* Collected Amount */}
                         <td className="px-6 py-4 font-black font-jakarta tabular-nums text-emerald-600 dark:text-emerald-400">
-                          {formatCurrency(item.amount, item.currency)}
+                          <span dir="ltr" className="inline-block">
+                            {formatCurrency(item.amount, item.currency)}
+                          </span>
                         </td>
 
                         {/* Currency Badge */}
@@ -914,14 +1028,14 @@ export const ReportsScreen: FC = () => {
             {/* Table Footer with Pagination */}
             <div className="p-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400 bg-slate-50/50 dark:bg-[#0B0F19]/30">
               <div className="font-jakarta tabular-nums">
-                عرض {filteredCollections.length} من إجمالي {reportData?.totalRecords || filteredCollections.length} سجل
+                عرض {paginatedCollections.length} من إجمالي {filteredCollections.length} سجل
               </div>
 
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
-                  disabled={pageNumber <= 1 || isLoading}
+                  onClick={() => setPageNumber(Math.max(1, safePageNumber - 1))}
+                  disabled={safePageNumber <= 1 || isLoading}
                   className="p-1.5 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                   title="الصفحة السابقة"
                 >
@@ -929,13 +1043,13 @@ export const ReportsScreen: FC = () => {
                 </button>
 
                 <span className="px-2 font-semibold text-slate-700 dark:text-slate-300 font-jakarta tabular-nums">
-                  صفحة {pageNumber}
+                  صفحة {safePageNumber} من {totalPages}
                 </span>
 
                 <button
                   type="button"
-                  onClick={() => setPageNumber((p) => p + 1)}
-                  disabled={filteredCollections.length < pageSize || isLoading}
+                  onClick={() => setPageNumber(Math.min(totalPages, safePageNumber + 1))}
+                  disabled={safePageNumber >= totalPages || isLoading}
                   className="p-1.5 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                   title="الصفحة التالية"
                 >
