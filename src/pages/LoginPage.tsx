@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent, FC } from 'react';
-import { Phone, ShieldCheck, Zap, Lock, ArrowLeft, AlertCircle, Apple } from 'lucide-react';
+import { Phone, ShieldCheck, Zap, Lock, ArrowLeft, AlertCircle, Apple, KeyRound } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
@@ -10,7 +10,7 @@ import { LoadingButton } from '../components/ui/LoadingButton';
 import { SocialAuthButton } from '../components/auth/SocialAuthButton';
 import { GoogleIcon } from '../components/icons/GoogleIcon';
 import { Logo } from '../components/Logo';
-import { loginUser, initiateGoogleLogin } from '../services/authService';
+import { loginUser, verifyLoginTwoFactor, initiateGoogleLogin } from '../services/authService';
 import { PATHS } from '../routes/paths';
 import { useAuth } from '../hooks/useAuth';
 import type { LoginFormData } from '../types/auth';
@@ -30,6 +30,9 @@ export const LoginPage: FC = () => {
     () => (location.state as { error?: string } | null)?.error ?? null
   );
   const [infoNotice, setInfoNotice] = useState<string | null>(null);
+  const [twoFactorToken, setTwoFactorToken] = useState<string | null>(null);
+  const [twoFactorCode, setTwoFactorCode] = useState('');
+  const [useRecoveryCode, setUseRecoveryCode] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -41,6 +44,12 @@ export const LoginPage: FC = () => {
     setIsSubmitting(false);
 
     if (result.success) {
+      if (result.requiresTwoFactor && result.twoFactorToken) {
+        setTwoFactorToken(result.twoFactorToken);
+        setTwoFactorCode('');
+        setUseRecoveryCode(false);
+        return;
+      }
       if (result.token) {
         login(result.token, result.refreshToken);
         navigate(PATHS.DASHBOARD);
@@ -51,6 +60,31 @@ export const LoginPage: FC = () => {
       }
     } else {
       setErrorMessage(result.message);
+    }
+  };
+
+  const handleVerifyTwoFactor = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!twoFactorToken) return;
+    if (!twoFactorCode.trim()) {
+      setErrorMessage(useRecoveryCode ? 'يرجى إدخال رمز الاسترداد.' : 'يرجى إدخال رمز تطبيق المصادقة.');
+      return;
+    }
+
+    setErrorMessage(null);
+    setIsSubmitting(true);
+    const result = await verifyLoginTwoFactor({
+      twoFactorToken,
+      code: twoFactorCode,
+      useRecoveryCode,
+    });
+    setIsSubmitting(false);
+
+    if (result.success && result.token) {
+      login(result.token, result.refreshToken);
+      navigate(PATHS.DASHBOARD);
+    } else {
+      setErrorMessage(result.message || 'رمز التحقق غير صحيح أو منتهي الصلاحية.');
     }
   };
 
@@ -90,17 +124,102 @@ export const LoginPage: FC = () => {
           {/* Left Column (In visual layout): Login Card */}
           <div className="lg:col-span-6 w-full max-w-xl mx-auto lg:mx-0">
             <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 sm:p-9 shadow-xs border border-slate-200/80 dark:border-slate-800">
-              {/* Form Heading */}
-              <div className="text-right mb-6">
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#09152B] dark:text-[#F8FAFC] font-cairo tracking-tight">
-                  تسجيل الدخول
-                </h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 font-normal">
-                  مرحباً بك مجدداً، أدخل بياناتك للوصول إلى لوحة التحكم
-                </p>
-              </div>
+              {twoFactorToken ? (
+                /* 2FA Challenge Verification Form */
+                <form onSubmit={handleVerifyTwoFactor} className="space-y-5">
+                  <div className="text-right mb-4">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-xs font-bold mb-3 border border-emerald-200 dark:border-emerald-800/50">
+                      <ShieldCheck className="w-4 h-4" />
+                      <span>التحقق بخطوتين (2FA)</span>
+                    </div>
+                    <h2 className="text-2xl font-extrabold text-[#09152B] dark:text-[#F8FAFC] font-cairo tracking-tight">
+                      أدخل رمز التحقق
+                    </h2>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 font-normal">
+                      {useRecoveryCode
+                        ? 'أدخل أحد رموز الاسترداد الاحتياطية الخاصة بحسابك للمتابعة.'
+                        : 'افتح تطبيق المصادقة (Google / Microsoft Authenticator) وأدخل الرمز المكون من 6 أرقام.'}
+                    </p>
+                  </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+                  {/* Mode Switcher: Authenticator vs Recovery Code */}
+                  <div className="flex items-center gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-800">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUseRecoveryCode(false);
+                        setTwoFactorCode('');
+                        setErrorMessage(null);
+                      }}
+                      className={`flex-1 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                        !useRecoveryCode
+                          ? 'bg-white dark:bg-[#111827] text-[#09152B] dark:text-white shadow-2xs'
+                          : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      رمز تطبيق المصادقة
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUseRecoveryCode(true);
+                        setTwoFactorCode('');
+                        setErrorMessage(null);
+                      }}
+                      className={`flex-1 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                        useRecoveryCode
+                          ? 'bg-white dark:bg-[#111827] text-[#09152B] dark:text-white shadow-2xs'
+                          : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      رمز الاسترداد (Recovery)
+                    </button>
+                  </div>
+
+                  <IconInput
+                    label={useRecoveryCode ? 'رمز الاسترداد' : 'رمز التحقق (6 أرقام)'}
+                    icon={<KeyRound className="w-4 h-4" />}
+                    type="text"
+                    required
+                    dir="ltr"
+                    value={twoFactorCode}
+                    onChange={(e) => setTwoFactorCode(e.target.value)}
+                    placeholder={useRecoveryCode ? 'ABCD-EFGH-IJKL' : '123456'}
+                    className={`${ICON_INPUT_FONT_SANS_CLASSNAME} text-center tracking-widest font-bold`}
+                  />
+
+                  <div className="pt-2 space-y-3">
+                    <LoadingButton isLoading={isSubmitting} loadingLabel="جاري التحقق...">
+                      <ShieldCheck className="w-5 h-5" />
+                      <span>تأكيد وتسجيل الدخول</span>
+                    </LoadingButton>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTwoFactorToken(null);
+                        setTwoFactorCode('');
+                        setErrorMessage(null);
+                      }}
+                      className="w-full py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-[#09152B] dark:hover:text-white transition-colors cursor-pointer"
+                    >
+                      العودة لتعديل رقم الجوال وكلمة المرور
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <>
+                  {/* Form Heading */}
+                  <div className="text-right mb-6">
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-[#09152B] dark:text-[#F8FAFC] font-cairo tracking-tight">
+                      تسجيل الدخول
+                    </h2>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 font-normal">
+                      مرحباً بك مجدداً، أدخل بياناتك للوصول إلى لوحة التحكم
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleSubmit} className="space-y-4">
                 <IconInput
                   label="رقم الجوال"
                   icon={<Phone className="w-4 h-4" />}
@@ -193,6 +312,8 @@ export const LoginPage: FC = () => {
                   <span>اتصال مشفر وآمن 256-بت</span>
                 </div>
               </form>
+                </>
+              )}
             </div>
           </div>
 

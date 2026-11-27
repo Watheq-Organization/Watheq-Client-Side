@@ -77,5 +77,7 @@ export interface AuthResult {
   message: string;
   token?: string;
   refreshToken?: string;
+  requiresTwoFactor?: boolean;
+  twoFactorToken?: string;
 }
 

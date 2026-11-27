@@ -228,12 +228,62 @@ export async function loginUser(form: LoginFormData): Promise<AuthResult> {
 
     const response = await httpClient.post<AuthApiResponseShape>('/auth/login', payload);
 
+    // Check if 2FA challenge is required before issuing final tokens
+    const nestedData = (response?.data ?? response?.result ?? response) as Record<string, unknown>;
+    const requires2fa = Boolean(response?.requiresTwoFactor ?? nestedData?.requiresTwoFactor);
+    const twoFactorToken =
+      (typeof response?.twoFactorToken === 'string' && response.twoFactorToken) ||
+      (typeof nestedData?.twoFactorToken === 'string' && nestedData.twoFactorToken) ||
+      undefined;
+
+    if (requires2fa && twoFactorToken) {
+      return {
+        success: true,
+        requiresTwoFactor: true,
+        twoFactorToken,
+        message: 'يرجى إدخال رمز التحقق بخطوتين لإكمال تسجيل الدخول.',
+      };
+    }
+
     const token = extractAuthToken(response);
 
     // Token persistence is intentionally NOT done here. The caller
     // (LoginPage) hands the token to AuthContext's login(), which is the
     // single place that writes to storage and updates auth state — so
     // isAuthenticated is never out of sync with what's actually stored.
+    return {
+      success: true,
+      message: 'تم تسجيل الدخول بنجاح.',
+      token,
+      refreshToken: extractRefreshToken(response),
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: toFriendlyErrorMessage(error),
+    };
+  }
+}
+
+/**
+ * POST https://whateq.runasp.net/api/auth/login/2fa/verify
+ *
+ * Completes the login process when the user has 2FA enabled using the temporary
+ * twoFactorToken challenge and either an Authenticator code or a Recovery code.
+ */
+export async function verifyLoginTwoFactor(payload: {
+  twoFactorToken: string;
+  code: string;
+  useRecoveryCode: boolean;
+}): Promise<AuthResult> {
+  try {
+    const response = await httpClient.post<AuthApiResponseShape>('/auth/login/2fa/verify', {
+      twoFactorToken: payload.twoFactorToken,
+      code: payload.code.trim(),
+      useRecoveryCode: payload.useRecoveryCode,
+    });
+
+    const token = extractAuthToken(response);
     return {
       success: true,
       message: 'تم تسجيل الدخول بنجاح.',
